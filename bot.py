@@ -961,7 +961,7 @@ def art122_category_select(message):
     bot.send_message(
         message.chat.id,
         '🚘 **ст. 124 КУпАП — ДТП**\nОберіть категорію правопорушення:',
-        reply_markup=get_art122_menu(),
+        reply_markup=get_art124_menu(),
         parse_mode='Markdown',
     )
 
