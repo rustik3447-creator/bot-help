@@ -119,7 +119,6 @@ def get_main_menu():
     markup.add('🤪 ст. 173 Дрібне хуліганство', '🚬 ст. 175-1 Куріння')
     markup.add('📜 Постанови/Накази', '🧠 Алгоритми')
     markup.add('📊 Звіти', 'ℹ️ Про бота')
-    markup.add('🚨 SOS (ТРИВОГА)')
     return markup
 
 def get_reports_menu():
