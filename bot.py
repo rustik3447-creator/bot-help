@@ -193,6 +193,12 @@ def get_art122_menu():
     markup.add('🔙 Головне меню')
     return markup
 
+def get_art124_menu():
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
+    markup.add('🛑 Рух заднім ходом')
+    markup.add('🔙 Головне меню')
+    return markup
+
 def get_smoking_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('🚬 ч. 1 ст. 175-1', '🚭 ч. 2 ст. 175-1')
