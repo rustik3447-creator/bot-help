@@ -955,25 +955,7 @@ def art127_info(message):
 
 @bot.message_handler(
     func=lambda message: bool(message.text)
-    and ('124' in message.text or 'рух заднім ходом' in message.text.lower())
-    and not any(
-            'ст.124' in x.lower()
-        for x in [
-            message.text,
-      ]
-    )
-)
-def art124_category_select(message):
-    bot.send_message(
-        message.chat.id,
-        '🚘 *ст. 124 КУпАП — ДТП*\n\nОберіть категорію правопорушення:',
-        reply_markup=get_art124_menu(),
-        parse_mode='Markdown',
-    )
-
-@bot.message_handler(
-    func=lambda message: bool(message.text)
-    and 'рух заднім ходом' in message.text
+    and ('рух заднім ходом' in message.text.lower())
 )
 def art124_reverse_info(message):
     text = (
@@ -984,7 +966,20 @@ def art124_reverse_info(message):
         'який стояв припаркований позаду нього. Внаслідок даної ДТП транспортні засоби отримали механічні пошкодження, чим спричинено матеріальні збитки.'
     )
     bot.send_message(message.chat.id, text, parse_mode='Markdown')
-    
+
+    @bot.message_handler(
+        func=lambda message: bool(message.text)
+        and ('124' in message.text or 'ст. 124' in message.text.lower())
+        and 'рух заднім ходом' not in message.text.lower()
+    )
+    def art124_category_select(message):
+    bot.send_message(
+        message.chat.id,
+        '🚘 *ст. 124 КУпАП — ДТП*\n\nОберіть категорію правопорушення:',
+        reply_markup=get_art124_menu(),
+        parse_mode='Markdown',
+    )
+   
 # --- КУпАП: ст. 122 ---
 
 @bot.message_handler(
