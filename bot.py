@@ -955,7 +955,7 @@ def art127_info(message):
 
 @bot.message_handler(
     func=lambda message: bool(message.text)
-    and ('124' in message.text or 'ст. 124 ПДР' in message.text.lower())
+    and ('124' in message.text or 'рух заднім ходом' in message.text.lower())
     and not any(
             'ст.124' in x.lower()
         for x in [
