@@ -973,7 +973,7 @@ def art124_reverse_info(message):
         and 'рух заднім ходом' not in message.text.lower()
     )
     def art124_category_select(message):
-    bot.send_message(
+        bot.send_message(
         message.chat.id,
         '🚘 *ст. 124 КУпАП — ДТП*\n\nОберіть категорію правопорушення:',
         reply_markup=get_art124_menu(),
