@@ -957,10 +957,10 @@ def art127_info(message):
       ]
     )
 )
-def art122_category_select(message):
+def art124_category_select(message):
     bot.send_message(
         message.chat.id,
-        '🚘 **ст. 124 КУпАП — ДТП*\n\nОберіть категорію правопорушення:',
+        '🚘 *ст. 124 КУпАП — ДТП*\n\nОберіть категорію правопорушення:',
         reply_markup=get_art124_menu(),
         parse_mode='Markdown',
     )
