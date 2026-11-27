@@ -951,7 +951,7 @@ def art127_info(message):
     func=lambda message: bool(message.text)
     and ('124' in message.text or 'ст. 124 ПДР' in message.text.lower())
     and not any(
-            'рух заднім ходом' in x.lower()
+            'ст.124' in x.lower()
         for x in [
             message.text,
       ]
