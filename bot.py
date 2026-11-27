@@ -945,6 +945,39 @@ def art127_info(message):
     )
     bot.send_message(message.chat.id, text, parse_mode='Markdown')
 
+# --- КУпАП: ст. 124 ---
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and ('124' in message.text or 'ст. 124 ПДР' in message.text)
+    and not any(
+        x in message.text
+        for x in [
+            'рух заднім ходом',
+      ]
+    )
+)
+def art122_category_select(message):
+    bot.send_message(
+        message.chat.id,
+        '🚘 **ст. 124 КУпАП — ДТП**\nОберіть категорію правопорушення:',
+        reply_markup=get_art122_menu(),
+        parse_mode='Markdown',
+    )
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and 'Рух заднім ходом' in message.text
+)
+def art122_signs_info(message):
+    text = (
+        '🛑 **Рух заднім ходом (ст. 124 КУпАП)**\n\n'
+        'п. 10.9 01.01.2020 о 10.00 в Покровському районі м. Кривий Ріг по вул. Січеславська в районі будинку №20,  водій Сидоренко  В.В.,'
+        'керуючи автомобілем «Ауді А8», реєстраційний номер АЕ1234ВР, рухаючись заднім ходом, не переконався в тому, що він не створить небезпеки чи перешкод іншим учасникам руху'
+        '(не звернувся за допомогою до інших осіб)  та скоїв наїзд на припаркований автомобіль «Мерседес Бенц» С 600, реєстраційний номер АА0000МІ, водій Петренко О.О.'
+        'який стояв припаркований позаду нього. Внаслідок даної ДТП транспортні засоби отримали механічні пошкодження, чим спричинено матеріальні збитки.
+    )
+    
 # --- КУпАП: ст. 122 ---
 
 @bot.message_handler(
