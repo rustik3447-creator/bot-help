@@ -984,7 +984,20 @@ def art124_signs_info(message):
         'який стояв припаркований позаду нього. Внаслідок даної ДТП транспортні засоби отримали механічні пошкодження, чим спричинено матеріальні збитки.'
     )
     bot.send_message(message.chat.id, text, parse_mode='Markdown')
-    
+
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and 'червоний сигнал' in message.text
+)
+def art124_parking_info(message):
+    text = (
+        '🚘 **ПРИКЛАД ФАБУЛИ ЗА ч. 1 ст. 122 КУпАП (Порушення правил'
+        ' стоянки)**\n\n'
+        '11.04.2023р. о 12 год. 00 хв. в м. Рівне по вул. Соборна 10 водій керуючи'
+         )
+    bot.send_message(message.chat.id, text, parse_mode='Markdown')
+
 # --- КУпАП: ст. 122 ---
 
 @bot.message_handler(
