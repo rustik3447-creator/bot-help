@@ -14,6 +14,9 @@ ADMIN_ID = 1014079912  # Ваш особистий Telegram ID
 bot = telebot.TeleBot(TOKEN)
 app = Flask(__name__)
 
+# Стек відкритих меню для кожного користувача: {user_id: ['main', ...]}
+user_menu_stack = {}
+
 # Веб-сервер для утримання бота в активному стані (Keep-Alive)
 @app.route('/')
 def home():
@@ -36,26 +39,28 @@ def get_gb_fabuly_menu():
     markup.add('⚖️ ст. 173-2', '🍻 ст. 178')
     markup.add('🚸 ст. 184', '🤪 ст. 173')
     markup.add('🚬 ст. 175-1')
-    markup.add('🔙 Головне меню')
+    markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
 def get_pdr_fabuly_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('🚗 ст. 122', '🚶 ст. 127')
-    markup.add('🚗 ст. 124', '🔙 Головне меню')
+    markup.add('🚗 ст. 124')
+    markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
 def get_art178_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('🍺 ч. 1 ст. 178 КУпАП', '🍻 ч. 2 ст. 178 КУпАП')
-    markup.add('🍷 ч. 3 ст. 178 КУпАП', '🔙 Головне меню')
+    markup.add('🍷 ч. 3 ст. 178 КУпАП')
+    markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
 def get_art122_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('🛑 Порушення вимог дорожніх знаків', '🅿️ Порушення правил зупинки')
     markup.add('🚘 Порушення правил стоянки', '♿️ Зупинка/стоянка для осіб з інвалідністю')
-    markup.add('🔙 Головне меню')
+    markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
 def get_art124_menu():
@@ -63,19 +68,19 @@ def get_art124_menu():
     markup.add('(п. 10.9) Рух заднім ходом', '(п. 8.7.3.е) червоний сигнал', '(п. 10.1) Початок руху', '(п. 10.1) Зміна напрямку руху', '(п. 10.2) Виїзд з прилеглої території', '(п. 10.3) Перестроювання')
     markup.add('(п. 10.4) Поворот ліворуч, або праворуч', '(п. 12.1 13.1) Безпечна швидкість та дистанція', '(п. 13.3) Недотримання безпечного інтервалу', '(п. 15.12) Самовільний рух')
     markup.add('(п. 16.11) Перехрестя (головна дорога)', '(п. 16.13) Поворот ліворуч (зіткнення з зустрічним ТЗ)', '(п. 12.1, 13.1) ДТП за участю 3 транспортних засобів')
-    markup.add('🔙 Головне меню')
+    markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
 def get_smoking_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('🚬 ч. 1 ст. 175-1', '🚭 ч. 2 ст. 175-1')
-    markup.add('🔙 Головне меню')
+    markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
 def get_violence_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=1)
     markup.add('👶 Насильство відносно дитини / у присутності дитини')
-    markup.add('🔙 Головне меню')
+    markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
 def get_docs_menu():
@@ -88,13 +93,38 @@ def get_docs_menu():
     markup.add('📋 Наказ № 663', '📋 Наказ № 1646')
     markup.add('📋 Наказ № 685/1013', '📋 Наказ № 1395')
     markup.add('📋 Наказ № 1376', '📋 Наказ № 70', '📋 Наказ № 961')
-    markup.add('🔙 Головне меню')
+    markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
+
+MENU_BUILDERS = {
+    'main': get_main_menu,
+    'gb_fabuly': get_gb_fabuly_menu,
+    'pdr_fabuly': get_pdr_fabuly_menu,
+    'art178': get_art178_menu,
+    'art122': get_art122_menu,
+    'art124': get_art124_menu,
+    'smoking': get_smoking_menu,
+    'violence': get_violence_menu,
+    'docs': get_docs_menu,
+}
+
+def open_menu(message, menu_key, text, parse_mode=None):
+    user_id = message.from_user.id
+    stack = user_menu_stack.setdefault(user_id, ['main'])
+    if not stack or stack[-1] != menu_key:
+        stack.append(menu_key)
+    bot.send_message(
+        message.chat.id,
+        text,
+        reply_markup=MENU_BUILDERS[menu_key](),
+        parse_mode=parse_mode,
+    )
 
 # --- Основні обробники ---
 
 @bot.message_handler(commands=['start'])
 def start(message):
+    user_menu_stack[message.from_user.id] = ['main']
     bot.send_message(
         message.chat.id,
         f'Вітаю, {message.from_user.first_name}!\n'
@@ -103,10 +133,31 @@ def start(message):
     )
 
 @bot.message_handler(
+    func=lambda message: bool(message.text) and 'Назад' in message.text
+)
+def back_to_previous_menu(message):
+    user_id = message.from_user.id
+    stack = user_menu_stack.get(user_id, ['main'])
+
+    if len(stack) > 1:
+        stack.pop()
+        prev_key = stack[-1]
+    else:
+        prev_key = 'main'
+        user_menu_stack[user_id] = ['main']
+
+    bot.send_message(
+        message.chat.id,
+        '⬅️ Повертаємось до попереднього меню:',
+        reply_markup=MENU_BUILDERS[prev_key](),
+    )
+
+@bot.message_handler(
     func=lambda message: bool(message.text)
     and ('Головне меню' in message.text or message.text == '/menu')
 )
 def back_to_main_menu(message):
+    user_menu_stack[message.from_user.id] = ['main']
     bot.send_message(
         message.chat.id, 'Повертаємось до головного меню:', reply_markup=get_main_menu()
     )
@@ -115,10 +166,10 @@ def back_to_main_menu(message):
     func=lambda message: bool(message.text) and 'ГБ Фабули' in message.text
 )
 def handle_gb_fabuly(message):
-    bot.send_message(
-        message.chat.id,
+    open_menu(
+        message,
+        'gb_fabuly',
         '📁 **ГБ Фабули**\nОберіть статтю або розділ:',
-        reply_markup=get_gb_fabuly_menu(),
         parse_mode='Markdown',
     )
 
@@ -126,10 +177,10 @@ def handle_gb_fabuly(message):
     func=lambda message: bool(message.text) and 'ПДР Фабули' in message.text
 )
 def handle_pdr_fabuly(message):
-    bot.send_message(
-        message.chat.id,
+    open_menu(
+        message,
+        'pdr_fabuly',
         '🚦 **ПДР Фабули**\nОберіть статтю:',
-        reply_markup=get_pdr_fabuly_menu(),
         parse_mode='Markdown',
     )
 
@@ -163,17 +214,32 @@ def art127_info(message):
 
 # --- КУпАП: ст. 124 ---
 
+ART124_SUBITEMS = [
+    'рух заднім ходом',
+    'червоний сигнал',
+    'початок руху',
+    'зміна напрямку руху',
+    'виїзд з прилеглої території',
+    'перестроювання',
+    'поворот ліворуч, або праворуч',
+    'безпечна швидкість та дистанція',
+    'недотримання безпечного інтервалу',
+    'самовільний рух',
+    'перехрестя (головна дорога)',
+    'поворот ліворуч (зіткнення з зустрічним тз)',
+    'дтп за участю 3 транспортних засобів',
+]
+
 @bot.message_handler(
     func=lambda message: bool(message.text)
     and ('124' in message.text or 'ст. 124 ПДР' in message.text)
-    and 'рух заднім ходом' not in message.text.lower()
-    and 'червоний сигнал' not in message.text.lower()
+    and not any(x in message.text.lower() for x in ART124_SUBITEMS)
 )
 def art124_category_select(message):
-    bot.send_message(
-        message.chat.id,
+    open_menu(
+        message,
+        'art124',
         '🚘 **ст. 124 КУпАП — Порушення ПДР**\nОберіть категорію правопорушення:',
-        reply_markup=get_art124_menu(),
         parse_mode='Markdown',
     )
 
@@ -204,12 +270,11 @@ def art124_red_light_info(message):
     )
     bot.send_message(message.chat.id, text, parse_mode='Markdown')
 
-
 @bot.message_handler(
     func=lambda message: bool(message.text)
     and 'початок руху' in message.text.lower()
 )
-def art124_red_light_info(message):
+def art124_start_move_info(message):
     text = (
         '01.01.2020 о 10.00 в Покровському районі м. Кривий Ріг по вул. Січеславська в районі будинку №20 водій Сидоренко  В.В., керуючи автомобілем «Ауді А8», реєстраційний номер АЕ1234ВР, перед початком руху не переконався в тому, що це'
         'буде безпечним і він своїми діями не створить перешкод або небезпеки іншим учасникам руху,  та розпочавши рух здійснив зіткнення з автомобілем «Мерседес Бенц» С 600, реєстраційний номер АА0000МІ, під керуванням водія Петренко О.О.,'
@@ -221,7 +286,7 @@ def art124_red_light_info(message):
     func=lambda message: bool(message.text)
     and 'зміна напрямку руху' in message.text.lower()
 )
-def art124_red_light_info(message):
+def art124_direction_change_info(message):
     text = (
         '01.01.2020 о 10.00 в Покровському районі м. Кривий Ріг по вул. Січеславська, в районі будинку №20, водій Сидоренко  В.В., керуючи автомобілем «Ауді А8», реєстраційний номер АЕ1234ВР, при зміні напрямку руху, а саме: виконуючи маневр'
         'повороту праворуч, не переконався в тому, що це буде безпечним і він своїми діями не створить перешкод або небезпеки іншим учасникам руху, та здійснив зіткнення з автомобілем «Мерседес Бенц» С 600, реєстраційний номер АА0000МІ, під керуванням'
@@ -233,11 +298,11 @@ def art124_red_light_info(message):
     func=lambda message: bool(message.text)
     and 'виїзд з прилеглої території' in message.text.lower()
 )
-def art124_red_light_info(message):
+def art124_adjacent_exit_info(message):
     text = (
         '01.01.2020 о 10.00 в Покровському районі м. Кривий Ріг по вул. Січеславська в районі будинку №20 водій Сидоренко  В.В., керуючи автомобілем «Ауді А8», реєстраційний номер АЕ1234ВР, при виїзді з дворової території будинку №20, не'
         'надав дорогу автомобілю «Мерседес Бенц» С 600, реєстраційний номер АА0000МІ, під керуванням водія Петренко О.О., який рухався по вул. Шевченка, та здіснив з ним'
-        'зіткнення. Внаслідок ДТП транспортні засоби отримали механічні пошкодження, чим завдано матеріальних збитків.'
+        'зіткнення. Внаслідок даної ДТП транспортні засоби отримали механічні пошкодження, чим спричинено матеріальні збитки.'
     )
     bot.send_message(message.chat.id, text, parse_mode='Markdown')
 
@@ -245,31 +310,31 @@ def art124_red_light_info(message):
     func=lambda message: bool(message.text)
     and 'перестроювання' in message.text.lower()
 )
-def art124_red_light_info(message):
+def art124_lane_change_info(message):
     text = (
         '01.01.2020 о 10.00 в Покровському районі м. Кривий Ріг по вул. Січеславська, в районі будинку №20, водій Сидоренко  В.В., керуючи автомобілем «Ауді А8», реєстраційний номер АЕ1234ВР, при виконанні маневру перестроювання, не надав'
         'дорогу автомобілю «Мерседес Бенц» С 600, реєстраційний номер АА0000МІ, під керуванням водія Петренко О.О., який рухався в попутному напрямку по тій смузі, на'
         'яку він мав намір перестроїтися, та скоїв з ним зіткнення. Внаслідок ДТП транспортні засоби отримали механічні пошкодження, чим завдано матеріальних збитків.'
     )
     bot.send_message(message.chat.id, text, parse_mode='Markdown')
-    
+
 @bot.message_handler(
     func=lambda message: bool(message.text)
     and 'поворот ліворуч, або праворуч' in message.text.lower()
 )
-def art124_red_light_info(message):
+def art124_turn_left_right_info(message):
     text = (
        '01.01.2020 о 10.00 в Покровському районі м. Кривий Ріг на нерегульованому перехресті рівнозначних доріг вул. Січеславська з вул. Кресівська водій Сидоренко  В.В., керуючи автомобілем «Ауді А8», реєстраційний номер АЕ1234ВР, виконуючи маневр повороту ліворуч з вул. Січеславська на вулицю Кресівська, не'
        'зайняв відповідне крайнє положення на проїзній частині та скоїв зіткнення з автомобілем «Мерседес Бенц» С 600, реєстраційний номер АА0000МІ, під керуванням'
        'водія Петренко О.О., який рухався в попутному напрямку. Внаслідок даної ДТП транспортні засоби отримали механічні пошкодження, чим спричинено матеріальні збитки.'
     )
-    bot.send_message(message.chat.id, text, parse_mode='Markdown')  
+    bot.send_message(message.chat.id, text, parse_mode='Markdown')
 
 @bot.message_handler(
     func=lambda message: bool(message.text)
     and 'безпечна швидкість та дистанція' in message.text.lower()
 )
-def art124_red_light_info(message):
+def art124_speed_distance_info(message):
     text = (
         '01.01.2020 о 10.00 в Покровському районі м. Кривий Ріг по вул. Січеславська, в районі будинку №20,  водій Сидоренко  В.В., керуючи автомобілем «Ауді А8», реєстраційний номер АЕ1234ВР, не врахував дорожню обстановку, не вибрав'
         'безпечної швидкості руху, щоб мати змогу постійно контролювати рух транспортного засобу та безпечно керувати ним, не дотримався безпечної дистанції та скоїв зіткнення з  автомобілем «Мерседес Бенц» С 600, реєстраційний номер АА0000МІ, під'
@@ -281,7 +346,7 @@ def art124_red_light_info(message):
     func=lambda message: bool(message.text)
     and 'недотримання безпечного інтервалу' in message.text.lower()
 )
-def art124_red_light_info(message):
+def art124_interval_info(message):
     text = (
         '01.01.2020 о 10.00 в Покровському районі м. Кривий Ріг по вул. Січеславська, в районі будинку №20,  водій Сидоренко  В.В., керуючи автомобілем «Ауді А8», реєстраційний номер АЕ1234ВР, при зустрічному роз’їзді, не врахував дорожньої'
         'обстановки, не дотримався безпечного бокового інтервалу та скоїв зіткнення з автомобілем «Мерседес Бенц» С 600, реєстраційний номер АА0000МІ, під керуванням'
@@ -293,7 +358,7 @@ def art124_red_light_info(message):
     func=lambda message: bool(message.text)
     and 'самовільний рух' in message.text.lower()
 )
-def art124_red_light_info(message):
+def art124_self_move_info(message):
     text = (
         '01.01.2020 о 10.00 в Покровському районі м. Кривий Ріг по вул. Січеславська, в районі будинку №20,  водій Сидоренко  В.В., керуючи автомобілем «Ауді А8», реєстраційний номер АЕ1234ВР, залишивши вищезазначений тарнспортний засіб, не'
         'вжив всіх заходів щоб не допустити його самовільного руху, допустив самовільний рух транспортного засобу, який скоїв наїзд на припаркований попереду нього автомобіль «Мерседес Бенц» С 600, реєстраційний номер АА0000МІ, водій (або'
@@ -305,7 +370,7 @@ def art124_red_light_info(message):
     func=lambda message: bool(message.text)
     and 'перехрестя (головна дорога)' in message.text.lower()
 )
-def art124_red_light_info(message):
+def art124_main_road_info(message):
     text = (
         '01.01.2020 о 10.00 в Покровському районі м. Кривий Ріг на не регульованому перехресті нерівнозначних доріг вулиці Січеславська та вулиці Кресівська,  водій Сидоренко  В.В., керуючи автомобілем «Ауді А8», реєстраційний номер АЕ1234ВР,'
         'рухаючись по другорядній дорозі позначеної дорожнім знаком 2.1 (Дати дорогу)  вулиці Січеславська, не надаши дорогу автомобілю «Мерседес Бенц» С 600, реєстраційний номер АА0000МІ,під керуванням   водія  Петренко О.О., який рухався'
@@ -317,7 +382,7 @@ def art124_red_light_info(message):
     func=lambda message: bool(message.text)
     and 'поворот ліворуч (зіткнення з зустрічним тз)' in message.text.lower()
 )
-def art124_red_light_info(message):
+def art124_left_turn_oncoming_info(message):
     text = (
         '01.01.2020 о 10.00 в Покровському районі м. Кривий Ріг на не регульованому перехресті рівнозначних доріг вулиці Січеславська та вулиці Кресівська, водій Сидоренко  В.В., керуючи автомобілем «Ауді А8», реєстраційний номер АЕ1234ВР,'
         'при повороті ліворуч з вулиці Кресівська на вулицю Січеславська, не надав дорогу автомобілю «Мерседес Бенц» С 600, реєстраційний номер АА0000МІ, під керуванням   водія  Петренко О.О., який рухався в зустрічному напрямку по вулиці Кресівська, та'
@@ -325,12 +390,11 @@ def art124_red_light_info(message):
     )
     bot.send_message(message.chat.id, text, parse_mode='Markdown')
 
-
 @bot.message_handler(
     func=lambda message: bool(message.text)
     and 'дтп за участю 3 транспортних засобів' in message.text.lower()
 )
-def art124_red_light_info(message):
+def art124_three_cars_info(message):
     text = (
         '01.01.2020 о 10.00 в Покровському районі м. Кривий Ріг по вул. Січеславська, в районі будинку №20,  водій Сидоренко  В.В., керуючи автомобілем «Ауді А8», реєстраційний номер АЕ1234ВР, не врахував дорожню обстановку, не вибрав безпечної швидкості'
         'руху, щоб мати змогу постійно контролювати рух транспортного засобу та безпечно керувати ним, не дотримався безпечної дистанції та скоїв наїзд на нерухомий автомобіль «Мерседес Бенц» С 600, реєстраційний номер АА0000МІ, під керуванням'
@@ -338,7 +402,7 @@ def art124_red_light_info(message):
         'Внаслідок ДТП ТЗ оримали механічні пошкодження з матеріальнии збитками.'
     )
     bot.send_message(message.chat.id, text, parse_mode='Markdown')
-        
+
 # --- КУпАП: ст. 122 ---
 
 @bot.message_handler(
@@ -355,10 +419,10 @@ def art124_red_light_info(message):
     )
 )
 def art122_category_select(message):
-    bot.send_message(
-        message.chat.id,
+    open_menu(
+        message,
+        'art122',
         '🚘 **ст. 122 КУпАП — Порушення ПДР**\nОберіть категорію правопорушення:',
-        reply_markup=get_art122_menu(),
         parse_mode='Markdown',
     )
 
@@ -466,11 +530,11 @@ def art122_disability_info(message):
     and not any(x in message.text for x in ['ч. 1', 'ч. 2', 'ч. 3'])
 )
 def art178_category_select(message):
-    bot.send_message(
-        message.chat.id,
+    open_menu(
+        message,
+        'art178',
         '🍻 **ст. 178 КУпАП — Розпивання алкоголю / Поява у п’яному вигляді**\n\n'
         'Оберіть частину статті для перегляду фабул:',
-        reply_markup=get_art178_menu(),
         parse_mode='Markdown',
     )
 
@@ -573,11 +637,10 @@ def art178_part3_info(message):
     and 'ч. 2' not in message.text
 )
 def smoking_category_select(message):
-    bot.send_message(
-        message.chat.id,
-        'Оберіть частину ст. 175-1 КУпАП для перегляду фабули та нормативної'
-        ' бази:',
-        reply_markup=get_smoking_menu(),
+    open_menu(
+        message,
+        'smoking',
+        'Оберіть частину ст. 175-1 КУпАП для перегляду фабули та нормативної бази:',
     )
 
 @bot.message_handler(
@@ -644,16 +707,6 @@ def smoking_part2_info(message):
     bot.send_message(message.chat.id, text, parse_mode='Markdown')
 
 # --- Алгоритми ---
-
-@bot.message_handler(
-    func=lambda message: bool(message.text) and 'Алгоритми' in message.text
-)
-def algorithms_category_select(message):
-    bot.send_message(
-        message.chat.id,
-        'Оберіть потрібний алгоритм дій:',
-        reply_markup=get_algorithms_menu(),
-    )
 
 @bot.message_handler(
     func=lambda message: bool(message.text) and 'виявленні ВНП' in message.text
@@ -726,10 +779,10 @@ def handle_vnp_report_example(call):
     )
 )
 def docs_category_select(message):
-    bot.send_message(
-        message.chat.id,
+    open_menu(
+        message,
+        'docs',
         'Оберіть потрібну постанову, наказ, закон або кодекс:',
-        reply_markup=get_docs_menu(),
     )
 
 @bot.message_handler(
@@ -1067,13 +1120,12 @@ def doc_961_order_info(message):
 @bot.message_handler(
     func=lambda message: bool(message.text)
     and ('173-2' in message.text or 'Домашнє насильство' in message.text)
-    and '🚨' not in message.text
 )
 def violence_category_select(message):
-    bot.send_message(
-        message.chat.id,
+    open_menu(
+        message,
+        'violence',
         'Оберіть потрібний розділ:',
-        reply_markup=get_violence_menu(),
     )
 
 @bot.message_handler(
@@ -1114,9 +1166,7 @@ def child_violence_info(message):
 # --- ОНОВЛЕНИЙ РОЗДІЛ: ст. 184 КУпАП ---
 
 @bot.message_handler(
-    func=lambda message: bool(message.text)
-    and '184' in message.text
-    and 'років' not in message.text
+    func=lambda message: bool(message.text) and '184' in message.text
 )
 def art_184_info(message):
     text = (
