@@ -45,7 +45,13 @@ def get_gb_fabuly_menu():
 def get_pdr_fabuly_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('🚗 ст. 122', '🚶 ст. 127')
-    markup.add('🚗 ст. 124')
+    markup.add('🚗 ст. 124', '🔧 ст. 121')
+    markup.add('⬅️ Назад', '🔙 Головне меню')
+    return markup
+
+def get_art121_menu():
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=1)
+    markup.add('🔧 121 ч.1 переобладнання')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -100,6 +106,7 @@ MENU_BUILDERS = {
     'main': get_main_menu,
     'gb_fabuly': get_gb_fabuly_menu,
     'pdr_fabuly': get_pdr_fabuly_menu,
+    'art121': get_art121_menu,
     'art178': get_art178_menu,
     'art122': get_art122_menu,
     'art124': get_art124_menu,
@@ -183,6 +190,32 @@ def handle_pdr_fabuly(message):
         '🚦 **ПДР Фабули**\nОберіть статтю:',
         parse_mode='Markdown',
     )
+
+# --- КУпАП: ст. 121 ---
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and '121' in message.text
+    and '121 ч.1' not in message.text
+)
+def art121_category_select(message):
+    open_menu(
+        message,
+        'art121',
+        '🔧 **ст. 121 КУпАП**\nОберіть потрібний пункт:',
+        parse_mode='Markdown',
+    )
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and '121 ч.1 переобладнання' in message.text.lower()
+)
+def art121_part1_re_equipment_info(message):
+    text = (
+        '🔧 **121 ч.1 переобладнання**\n\n'
+        '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керував автомобілем ЗАЗ 969, днз АА0101АА, який переобладнаний з порушенням відповідних правил, норм і стандартів, чим порушив п……. ПДР.'
+    )
+    bot.send_message(message.chat.id, text, parse_mode='Markdown')
 
 # --- КУпАП: ст. 127 ---
 
@@ -386,7 +419,7 @@ def art124_left_turn_oncoming_info(message):
     text = (
         '01.01.2020 о 10.00 в Покровському районі м. Кривий Ріг на не регульованому перехресті рівнозначних доріг вулиці Січеславська та вулиці Кресівська, водій Сидоренко  В.В., керуючи автомобілем «Ауді А8», реєстраційний номер АЕ1234ВР,'
         'при повороті ліворуч з вулиці Кресівська на вулицю Січеславська, не надав дорогу автомобілю «Мерседес Бенц» С 600, реєстраційний номер АА0000МІ, під керуванням   водія  Петренко О.О., який рухався в зустрічному напрямку по вулиці Кресівська, та'
-        'скоїв з ним зіткнення. Внаслідок ДТП транспортні засоби отримали механічні пошкодження, чим завдано матеріальних збитків.'
+        'скоїв з ним зіткнення. Внаслідок даної ДТП транспортні засоби отримали механічні пошкодження, чим завдано матеріальних збитків.'
     )
     bot.send_message(message.chat.id, text, parse_mode='Markdown')
 
