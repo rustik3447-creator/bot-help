@@ -894,7 +894,7 @@ def art124_red_light_info(message):
 
 @bot.message_handler(
     func=lambda message: bool(message.text)
-    and 'Виїзд з прилеглої території' in message.text.lower()
+    and 'виїзд з прилеглої території' in message.text.lower()
 )
 def art124_red_light_info(message):
     text = (
