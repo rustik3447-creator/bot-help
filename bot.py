@@ -51,7 +51,7 @@ def get_pdr_fabuly_menu():
 
 def get_art121_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=1)
-    markup.add('🔧 121 ч.1 переобладнання', '👷 121 ч.1 тех. несправності', '🚌 121 ч.2 тех. несправності')
+    markup.add('🔧 121 ч.1 переобладнання', '👷 121 ч.1 тех. несправності', '🚌 121 ч.2 тех. несправності', '📑 121 ч.3 тех. контроль')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -198,6 +198,7 @@ def handle_pdr_fabuly(message):
     and '121' in message.text
     and '121 ч.1' not in message.text
     and '121 ч.2' not in message.text
+    and '121 ч.3' not in message.text
 )
 def art121_category_select(message):
     open_menu(
@@ -243,6 +244,17 @@ def art121_part2_tech_faults_info(message):
     )
     bot.send_message(message.chat.id, text, parse_mode='HTML')
 
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and ('121 ч.3' in message.text.lower() and 'несправност' in message.text.lower())
+)
+def art121_part3_tech_faults_info(message):
+    text = (
+        '📑 <b>121 ч.3 тех. контроль (п. 31.3б, ст.35 Закону України про Дорожній рух)</b>\n\n'
+        '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керував транспортним засобом БОГДАН, днз АА0101АА, що підлягає обов'язковому технічному контролю, але своєчасно його не пройшов'
+    )
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
+    
 # --- КУпАП: ст. 127 ---
 
 @bot.message_handler(
