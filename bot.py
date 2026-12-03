@@ -252,6 +252,7 @@ def art124_red_light_info(message):
     )
     bot.send_message(message.chat.id, text, parse_mode='Markdown')
     
+@bot.message_handler(
     func=lambda message: bool(message.text)
     and 'поворот ліворуч, або праворуч' in message.text.lower()
 )
