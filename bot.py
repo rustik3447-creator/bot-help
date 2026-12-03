@@ -217,7 +217,7 @@ def art121_part1_re_equipment_info(message):
     )
     bot.send_message(message.chat.id, text, parse_mode='Markdown')
 
-bot.message_handler(
+@bot.message_handler(
     func=lambda message: bool(message.text)
     and '121 ч.1 тех. несправності' in message.text.lower()
 )
