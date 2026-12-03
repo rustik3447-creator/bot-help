@@ -246,7 +246,7 @@ def art121_part2_tech_faults_info(message):
 
 @bot.message_handler(
     func=lambda message: bool(message.text)
-    and ('121 ч.3' in message.text.lower() and 'несправност' in message.text.lower())
+    and ('121 ч.3' in message.text.lower() and 'тех. контроль' in message.text.lower())
 )
 def art121_part3_tech_faults_info(message):
     text = (
