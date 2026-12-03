@@ -60,7 +60,7 @@ def get_art122_menu():
 
 def get_art124_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
-    markup.add('Рух заднім ходом', 'червоний сигнал')
+    markup.add('10.9 Рух заднім ходом', '8.7.3.е червоний сигнал')
     markup.add('🔙 Головне меню')
     return markup
 
