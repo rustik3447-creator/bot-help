@@ -197,6 +197,7 @@ def handle_pdr_fabuly(message):
     func=lambda message: bool(message.text)
     and '121' in message.text
     and '121 ч.1' not in message.text
+    and '121 ч.2' not in message.text
 )
 def art121_category_select(message):
     open_menu(
@@ -212,35 +213,35 @@ def art121_category_select(message):
 )
 def art121_part1_re_equipment_info(message):
     text = (
-        '🔧 **121 ч.1 переобладнання**\n\n'
+        '🔧 <b>121 ч.1 переобладнання</b>\n\n'
         '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керував автомобілем ЗАЗ 969, днз АА0101АА, який переобладнаний з порушенням відповідних правил, норм і стандартів, чим порушив п……. ПДР.'
     )
-    bot.send_message(message.chat.id, text, parse_mode='Markdown')
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
 
 @bot.message_handler(
     func=lambda message: bool(message.text)
-    and '121 ч.1 тех. несправності' in message.text.lower()
+    and ('121 ч.1' in message.text.lower() and 'несправност' in message.text.lower())
 )
-def art121_part1_re_equipment_info(message):
+def art121_part1_tech_faults_info(message):
     text = (
-        '👷 **121 ч.1 технічні несправності (п. 31.4.1д, 31.4.3в, 31.6 б, Ст. 16 ЗУ «Про дорожній рух»)**\n\n'
-        '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керував автомобілем ЗАЗ 969, днз АА0101АА, що має технічні несправності з якими відповідно до встановлених правил експлуатація його забороняється , а саме має:'
-        '- стоянкова гальмівна система при відключеному від трансмісії двигуні не забезпечувала нерухомий стан тз.'
-        '- не горіла лампа лівої фари в режимі ближнього світла в темну пору доби.'
+        '👷 <b>121 ч.1 технічні несправності (п. 31.4.1д, 31.4.3в, 31.6 б, Ст. 16 ЗУ «Про дорожній рух»)</b>\n\n'
+        '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керував автомобілем ЗАЗ 969, днз АА0101АА, що має технічні несправності з якими відповідно до встановлених правил експлуатація його забороняється , а саме має:\n'
+        '- стоянкова гальмівна система при відключеному від трансмісії двигуні не забезпечувала нерухомий стан тз.\n'
+        '- не горіла лампа лівої фари в режимі ближнього світла в темну пору доби.\n'
         '- не горять лампи фар чи задніх габаритних ліхтарів, чим порушив п……. ПДР'
     )
-    bot.send_message(message.chat.id, text, parse_mode='Markdown')
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
 
 @bot.message_handler(
     func=lambda message: bool(message.text)
-    and '121 ч.2 тех. несправності' in message.text.lower()
+    and ('121 ч.2' in message.text.lower() and 'несправност' in message.text.lower())
 )
-def art121_part2_re_equipment_info(message):
+def art121_part2_tech_faults_info(message):
     text = (
-        '🚌 **121 ч.2 тех. несправності (п. 31.4, Ст.16 ЗУ «про дорожній рух»)**\n\n'
+        '🚌 <b>121 ч.2 тех. несправності (п. 31.4, Ст.16 ЗУ «про дорожній рух»)</b>\n\n'
         '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керував автобусом БОГДАН, днз АА0101АА, який використовується для надання послуг з перевезення пасажирів що має технічні несправності з якими відповідно до встановлених правил експлуатація його забороняється (дивись ч.1 ст. 121) чим порушив п……. ПДР'
     )
-    bot.send_message(message.chat.id, text, parse_mode='Markdown')
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
 
 # --- КУпАП: ст. 127 ---
 
