@@ -66,7 +66,7 @@ def get_art178_menu():
 def get_art122_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('🛑 Порушення вимог дорожніх знаків', '🅿️ Порушення правил зупинки')
-    markup.add('🚘 Порушення правил стоянки', '♿️ Зупинка/стоянка для осіб з інвалідністю')
+    markup.add('🚘 Порушення правил стоянки', '♿️ Зупинка/стоянка для осіб з інвалідністю', '🛂 рух по смугам')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -617,6 +617,17 @@ def art122_disability_info(message):
         ' інвалідністю, не будучи при цьому особою, визначеною ЗУ «Про основи'
         ' соціальної захищеності інвалідів в Україні», а також не перевозивши'
         ' таких осіб, чим порушив п.15.1 та п.1.35 додатку 2, розділу 34 ПДР.'
+    )
+    bot.send_message(message.chat.id, text, parse_mode='Markdown')
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and 'рух по смугам' in message.text
+)
+def art122_parking_info(message):
+    text = (
+        '🛂 <b>122 ч.1 рух по смугам</b>\n\n'
+        '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керував автомобілем ЗАЗ 969, днз АА0101АА, порушив вимогу дорожнього знаку 5.16 д.1 «НАПРЯМКИ РУХУ ПО СМУГАХ», зі смуги, з якої дозволено напрямок руху прямо, здійснив поворот праворуч'
     )
     bot.send_message(message.chat.id, text, parse_mode='Markdown')
 
