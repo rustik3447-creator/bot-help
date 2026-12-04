@@ -45,7 +45,7 @@ def get_gb_fabuly_menu():
 def get_pdr_fabuly_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('🚗 ст. 122', '🚶 ст. 127')
-    markup.add('🚗 ст. 124', '🔧 ст. 121')
+    markup.add('🚗 ст. 124 ДТП', '🔧 ст. 121')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
