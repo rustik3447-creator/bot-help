@@ -52,6 +52,7 @@ def get_pdr_fabuly_menu():
 def get_art121_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=1)
     markup.add('🔧 121 ч.1 переобладнання', '👷 121 ч.1 тех. несправності', '🚌 121 ч.2 тех. несправності', '📑 121 ч.3 тех. контроль', '📑 121 ч.4 тех. контроль (повторність)')
+    markup.add('🛵 121 ч.5 ремінь, мотошолом')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -200,6 +201,7 @@ def handle_pdr_fabuly(message):
     and '121 ч.2' not in message.text
     and '121 ч.3' not in message.text
     and '121 ч.4' not in message.text
+    and '121 ч.5' not in message.text
 )
 def art121_category_select(message):
     open_menu(
@@ -267,7 +269,19 @@ def art121_part4_tech_faults_info(message):
         '<b>(тимчасове вилучення посвідчення водія)</b>\n\n'
     )
     bot.send_message(message.chat.id, text, parse_mode='HTML')
-    
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and ('121 ч.5' in message.text.lower() and 'ремінь, мотошолом' in message.text.lower())
+)
+def art121_part4_tech_faults_info(message):
+    text = (
+        '🛵 <b>121 ч.5 ремінь, мотошолом (2.3в, 2.3г)</b>\n\n'
+        '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керував автомобілем ЗАЗ 969, днз АА0101АА, обладнаним засобами пасивної безпеки, був не пристебнутий ременем безпеки, чим порушив п……. ПДР'
+        'мотоциклом ИЖ днз АА0101АА не був в застебнутому мотошоломі, чим порушив п……. ПДР' 
+    )
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
+        
 # --- КУпАП: ст. 127 ---
 
 @bot.message_handler(
