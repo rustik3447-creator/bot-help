@@ -541,7 +541,7 @@ def art124_three_cars_info(message):
     func=lambda message: bool(message.text)
     and '123' in message.text
     and '123 ч.1' not in message.text
-    
+)
 def art123_category_select(message):
     open_menu(
         message,
