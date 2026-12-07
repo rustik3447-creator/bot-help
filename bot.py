@@ -65,7 +65,7 @@ def get_art178_menu():
 
 def get_art123_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
-    markup.add('123 ч.1')
+    markup.add('123 ч.1', '123 ч.2', '123 ч.3')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -564,6 +564,33 @@ def art123_part1_railway_crossing_info(message):
         'не виконав вимогу ДЗ 2.2 д.1 «ПРОЇЗД БЕЗ ЗУПИНКИ ЗАБОРОНЕНО», '
         'а саме здійснив проїзд без зупинки перед розміткою 1.12 «стоп-лінія» '
         '(або вказаним дорожнім знаком).'
+    )
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and '123 ч.2' in message.text.lower()
+)
+def art123_part2_railway_crossing_info(message):
+    text = (
+        '🚂 <b>ч. 2 ст. 123 КУпАП — порушення правил проїзду залізничних переїздів (п. 20.3, 20.5 ПДР)</b>\n\n'
+        '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій Іванов І.І'
+        'керуючи автомобілем ЗАЗ 969, днз АА0101АА'
+        'порушив правила проїзду залізничних переїздів,виїхав на залізничний переїзд на увімкненому забороненому сигналі'
+        'світлофора та звуковому сигналі. (тимчасове вилучення посвідчення водія, пояснення свідків обов’язкові)'
+    )
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and '123 ч.3' in message.text.lower()
+)
+def art123_part3_railway_crossing_info(message):
+    text = (
+         '🚂 <b>ч. 3 ст. 123 КУпАП — порушення правил проїзду залізничних переїздів (п. 20.3, 20.5 ПДР)</b>\n\n'
+         '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій Іванов І.І.керуючи автобусом БОГДАН, днз АА0101АА,'
+         'під час надання послуг з перевезення пасажирів, порушив правила проїзду залізничних переїздів,виїхав залізничний'
+         'переїзд на увімкненому забороненому сигналі світлофора та звуковому сигналі. (тимчасове вилучення посвідчення водія)'
     )
     bot.send_message(message.chat.id, text, parse_mode='HTML')
 
