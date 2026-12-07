@@ -71,7 +71,7 @@ def get_art123_menu():
 
 def get_art126_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
-    markup.add('126 ч.1', '126 ч.2', '126 ч.3', '126 ч.4')
+    markup.add('126 ч.1', '126 ч.2', '126 ч.3', '126 ч.4', '126 ч.5')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -611,6 +611,7 @@ def art123_part3_railway_crossing_info(message):
     and '126 ч.2' not in message.text.lower()
     and '126 ч.3' not in message.text.lower()
     and '126 ч.4' not in message.text.lower()
+    and '126 ч.5' not in message.text.lower()
 )
 def art126_category_select(message):
     open_menu(
@@ -663,6 +664,18 @@ def art126_part4_railway_crossing_info(message):
          '📚 <b>ч. 4 ст. 126 КУпАП — керування ТЗ особою яка позбавлена права керування (2.1а)</b>\n\n'
          'водій Іванов І.І., керував ТЗ AUDI A5 д.н.з. АА0000АА будучи позбавленим права керування таким ТЗ'
          '<b>(складається постанова)</b>'
+    )
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and '126 ч.5' in message.text.lower()
+)
+def art126_part5_railway_crossing_info(message):
+    text = (
+         '📚 <b>ч. 5 ст. 126 КУпАП — керування ТЗ особою яка позбавлена права керування (2.1а повторність ч.4 ст.126)</b>\n\n'
+         'водій Іванов І.І., керував ТЗ AUDI A5 д.н.з. АА0000АА будучи позбавленим права керування таким ТЗ. Правопорушення вчинено повторно протягом року.'
+         '<b>(складається протокол)</b>'
     )
     bot.send_message(message.chat.id, text, parse_mode='HTML')
 
