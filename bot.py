@@ -66,7 +66,9 @@ def get_art178_menu():
 def get_art123_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('123 ч.1')
+    markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
+
 
 def get_art122_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
@@ -114,7 +116,7 @@ MENU_BUILDERS = {
     'pdr_fabuly': get_pdr_fabuly_menu,
     'art121': get_art121_menu,
     'art178': get_art178_menu,
-    'art122': get_art123_menu,
+    'art123': get_art123_menu,
     'art122': get_art122_menu,
     'art124': get_art124_menu,
     'smoking': get_smoking_menu,
@@ -280,7 +282,7 @@ def art121_part4_tech_faults_info(message):
     func=lambda message: bool(message.text)
     and ('121 ч.5' in message.text.lower() and 'ремінь, мотошолом' in message.text.lower())
 )
-def art121_part4_tech_faults_info(message):
+def art121_part5_tech_faults_info(message):
     text = (
         '🛵 <b>121 ч.5 ремінь, мотошолом (2.3в, 2.3г)</b>\n\n'
         '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керував автомобілем ЗАЗ 969, днз АА0101АА, обладнаним засобами пасивної безпеки, був не пристебнутий ременем безпеки, чим порушив п……. ПДР\n'
@@ -322,7 +324,7 @@ def art127_info(message):
     func=lambda message: bool(message.text)
     and ('122-2' in message.text or 'незупинка' in message.text.lower())
 )
-def art122_info(message):
+def art122_2_info(message):
     text = (
          '⛄ **ПРИКЛАД ФАБУЛИ ЗА ст. 122-2 КУпАП ( п. 2.4, незупинка)**\n\n'
         "11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій Іванов І.І. керуючи автомобілем ЗАЗ 969, днз АА0101АА на вимогу працівника поліції про зупинку ТЗ, завчасно подану за допомогою проблискових маячків синього і червоного"
@@ -337,7 +339,7 @@ def art122_info(message):
     func=lambda message: bool(message.text)
     and ('122-4' in message.text or 'залишення' in message.text.lower())
 )
-def art122_info(message):
+def art122_4_info(message):
     text = (
         '🏃‍♂️ **ПРИКЛАД ФАБУЛИ ЗА ст. 122-4 КУпАП (п. 2.10 а, залишення місця ДТП)**\n\n'
         "11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій Іванов І.І. керуючи автомобілем ЗАЗ 969, днз АА0101АА здійснив зіткнення з автомобілем ВАЗ 2101, днз АА1010АА та залишив на порушення встановлених правил місце дорожньо-транспортної пригоди, до якої він причетний"
