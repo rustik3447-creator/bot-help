@@ -45,7 +45,7 @@ def get_gb_fabuly_menu():
 def get_pdr_fabuly_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('🚗 ст. 122', '🚶 ст. 127', '⛄ ст.122-2 незупинка', '🏃‍♂️ ст.122-4 залишення місця ДТП')
-    markup.add('🚗 ст. 124 ДТП', '🔧 ст. 121')
+    markup.add('🚗 ст. 124 ДТП', '🔧 ст. 121' '🚂 ст. 123')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -61,6 +61,11 @@ def get_art178_menu():
     markup.add('🍺 ч. 1 ст. 178 КУпАП', '🍻 ч. 2 ст. 178 КУпАП')
     markup.add('🍷 ч. 3 ст. 178 КУпАП')
     markup.add('⬅️ Назад', '🔙 Головне меню')
+    return markup
+
+def get_art123_menu():
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
+    markup.add('123 ч.1')
     return markup
 
 def get_art122_menu():
@@ -109,6 +114,7 @@ MENU_BUILDERS = {
     'pdr_fabuly': get_pdr_fabuly_menu,
     'art121': get_art121_menu,
     'art178': get_art178_menu,
+    'art122': get_art123_menu,
     'art122': get_art122_menu,
     'art124': get_art124_menu,
     'smoking': get_smoking_menu,
@@ -529,6 +535,37 @@ def art124_three_cars_info(message):
     )
     bot.send_message(message.chat.id, text, parse_mode='Markdown')
 
+# --- КУпАП: ст. 123 --
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and ('123' in message.text or 'ст. 123 ПДР' in message.text)
+    and not any(
+        x in message.text
+        for x in [
+            '123 ч.1',
+        ]
+    )
+)
+def art122_category_select(message):
+    open_menu(
+        message,
+        'art123',
+        '🚘 **ст. 123 КУпАП — Порушення ПДР**\nОберіть категорію правопорушення:',
+        parse_mode='Markdown',
+    )
+    
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and '123 ч.1' in message.text
+)
+def art123_signs_info(message):
+    text = (
+        '🚂 **Порушення правил проїзду залізничних переїздів ( п. 20.2 ст. 123 КУпАП)**\n\n'
+        "11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керуючи автомобілем ЗАЗ 969, днз АА0101АА, порушив правила проїзду залізничних переїздів,наближаючись до залізничного переїзду не виконав вимогу ДЗ 2.2 д.1 «ПРОЇЗД БЕЗ ЗУПИНКИ ЗАБОРОНЕНО»,  а саме здійснив проїзд без зупинки перед  розміткою 1.12 «стоп-лінія». (або вказаним дорожнім знаком)."
+    )
+    bot.send_message(message.chat.id, text, parse_mode='Markdown')
+  
 # --- КУпАП: ст. 122 ---
 
 @bot.message_handler(
