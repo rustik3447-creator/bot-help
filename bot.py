@@ -71,7 +71,7 @@ def get_art123_menu():
 
 def get_art126_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
-    markup.add('126 ч.1', '126 ч.2', '126 ч.3')
+    markup.add('126 ч.1', '126 ч.2', '126 ч.3', '126 ч.4')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -610,6 +610,7 @@ def art123_part3_railway_crossing_info(message):
     and '126 ч.1' not in message.text.lower()
     and '126 ч.2' not in message.text.lower()
     and '126 ч.3' not in message.text.lower()
+    and '126 ч.4' not in message.text.lower()
 )
 def art126_category_select(message):
     open_menu(
@@ -648,7 +649,20 @@ def art126_part2_railway_crossing_info(message):
 def art126_part3_railway_crossing_info(message):
     text = (
         '📚 <b>ч. 3 ст. 126 КУпАП — керування ТЗ особою яка обмежена в праві керування (2.1а, Ст. 15 ЗУ Про дорожній рух)</b>\n\n'
-        '04.11.2024 року гр. Іванов І.І., будучи обмеженим в праві керування транспортним засобом відповідно до виконавчого провадження ВП №38161171 Богодухівського ВДВС у Богодухівському районі Харківської області Східного міжрегіонального управління Міністерства юстиції, керував транспортним засобом Volkswagen Golf Д.Н.З. АХ0000АХ'
+        '04.11.2024 року гр. Іванов І.І., будучи обмеженим в праві керування транспортним засобом відповідно до виконавчого провадження ВП №000000 Богодухівського ВДВС у Богодухівському районі Харківської області Східного міжрегіонального управління Міністерства юстиції, керував транспортним засобом Volkswagen Golf Д.Н.З. АХ0000АХ\n\n'
+        '<b>(складається протокол)<b>'
+    )
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and '126 ч.4' in message.text.lower()
+)
+def art126_part4_railway_crossing_info(message):
+    text = (
+         '📚 <b>ч. 4 ст. 126 КУпАП — керування ТЗ особою яка позбавлена права керування (2.1а)</b>\n\n'
+         'водій Іванов І.І., керував ТЗ AUDI A5 д.н.з. АА0000АА будучи позбавленим права керування таким ТЗ'
+         '<b>(складається постанова)<b>'
     )
     bot.send_message(message.chat.id, text, parse_mode='HTML')
 
