@@ -45,7 +45,7 @@ def get_gb_fabuly_menu():
 def get_pdr_fabuly_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('🚗 ст. 122', '🚶 ст. 127', '⛄ ст.122-2 незупинка', '🏃‍♂️ ст.122-4 залишення місця ДТП')
-    markup.add('🚗 ст. 124 ДТП', '🔧 ст. 121', '🚂 ст. 123', '📚 ст. 126')
+    markup.add('🚗 ст. 124 ДТП', '🔧 ст. 121', '🚂 ст. 123', '📚 ст. 126', '🍺 ст. 130')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -72,6 +72,12 @@ def get_art123_menu():
 def get_art126_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('126 ч.1', '126 ч.2', '126 ч.3', '126 ч.4', '126 ч.5')
+    markup.add('⬅️ Назад', '🔙 Головне меню')
+    return markup
+
+def get_art130_menu():
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
+    markup.add(' ст.130 ч.1 (2.9а) Пройшов на місці, з результатом згоден')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -123,6 +129,7 @@ MENU_BUILDERS = {
     'art178': get_art178_menu,
     'art123': get_art123_menu,
     'art126': get_art126_menu,
+    'art130': get_art130_menu,
     'art122': get_art122_menu,
     'art124': get_art124_menu,
     'smoking': get_smoking_menu,
@@ -676,6 +683,39 @@ def art126_part5_railway_crossing_info(message):
          '📚 <b>ч. 5 ст. 126 КУпАП — керування ТЗ особою яка позбавлена права керування (2.1а повторність ч.4 ст.126)</b>\n\n'
          'водій Іванов І.І., керував ТЗ AUDI A5 д.н.з. АА0000АА будучи позбавленим права керування таким ТЗ. Правопорушення вчинено повторно протягом року.'
          '<b>(складається протокол)</b>'
+    )
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
+
+# --- КУпАП: ст. 130 --
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and '130' in message.text.lower()
+    and '130 ч.1' not in message.text.lower()
+)
+def art123_category_select(message):
+    open_menu(
+        message,
+        'art130',
+        '🔧 <b>ст. 130 КУпАП</b>\nОберіть потрібний пункт:',
+        parse_mode='HTML',
+    )
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and '130 ч.1' in message.text.lower()
+)
+def art130_part1_railway_crossing_info(message):
+    text = (
+        '📚 <b>ДО ПРОТОКОЛУ ДОДАЄТЬСЯ:</b>\n'
+        "- акт огляду на стан сп'яніння\n"
+        "- чек драгера\n"
+        "- направлення до закладу охорони здоров'я\n"
+        "-пояснення правопорушника (якщо погодився надати)\n"
+        "-відео з бодікам\n"
+        "-вилучаємо ПВ (якщо є)\n"
+        "-видаємо ТД (якщо вилучили ПВ)\n\n"
+        '📝ФАБУЛА: 00.00.2017 р., 00 год 55 хв, в м. Запоріжжі, Шевченківський район, на вул. Севастопольській, біля буд. 26, водій Іванов І.І., керував ТЗ BMW X5 д.н.з. АР 0001 АР, перебуваючи у стані алкогольного'
+        'сп’яніння. Огляд на стан алкогольного сп’яніння зі згоди водія проводився у встановленому законодавством порядку із застосуванням спеціального технічного приладу Alcotest Drager 6820 (6810). Результат: 1,2 проміле. Тест №350.'
     )
     bot.send_message(message.chat.id, text, parse_mode='HTML')
 
