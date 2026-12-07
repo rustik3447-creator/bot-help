@@ -539,33 +539,28 @@ def art124_three_cars_info(message):
 
 @bot.message_handler(
     func=lambda message: bool(message.text)
-    and ('123' in message.text or 'ст. 123 ПДР' in message.text)
-    and not any(
-        x in message.text
-        for x in [
-            '123 ч.1',
-        ]
-    )
-)
-def art122_category_select(message):
+    and '123' in message.text
+    and '123 ч.1' not in message.text
+    
+def art123_category_select(message):
     open_menu(
         message,
         'art123',
-        '🚘 **ст. 123 КУпАП — Порушення ПДР**\nОберіть категорію правопорушення:',
+        '🔧 **ст. 123 КУпАП**\nОберіть потрібний пункт:',
         parse_mode='Markdown',
     )
-    
+
 @bot.message_handler(
     func=lambda message: bool(message.text)
-    and '123 ч.1' in message.text
+    and '123 ч.1 переобладнання' in message.text.lower()
 )
-def art123_signs_info(message):
+def art123_part1_re_equipment_info(message):
     text = (
         '🚂 **Порушення правил проїзду залізничних переїздів ( п. 20.2 ст. 123 КУпАП)**\n\n'
         "11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керуючи автомобілем ЗАЗ 969, днз АА0101АА, порушив правила проїзду залізничних переїздів,наближаючись до залізничного переїзду не виконав вимогу ДЗ 2.2 д.1 «ПРОЇЗД БЕЗ ЗУПИНКИ ЗАБОРОНЕНО»,  а саме здійснив проїзд без зупинки перед  розміткою 1.12 «стоп-лінія». (або вказаним дорожнім знаком)."
     )
-    bot.send_message(message.chat.id, text, parse_mode='Markdown')
-  
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
+    
 # --- КУпАП: ст. 122 ---
 
 @bot.message_handler(
