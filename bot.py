@@ -45,7 +45,7 @@ def get_gb_fabuly_menu():
 def get_pdr_fabuly_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('🚗 ст. 122', '🚶 ст. 127', '⛄ ст.122-2 незупинка', '🏃‍♂️ ст.122-4 залишення місця ДТП')
-    markup.add('🚗 ст. 124 ДТП', '🔧 ст. 121', '🚂 ст. 123')
+    markup.add('🚗 ст. 124 ДТП', '🔧 ст. 121', '🚂 ст. 123', '📚 ст. 126')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -69,6 +69,11 @@ def get_art123_menu():
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
+def get_art126_menu():
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
+    markup.add('126 ч.1')
+    markup.add('⬅️ Назад', '🔙 Головне меню')
+    return markup
 
 def get_art122_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
@@ -117,6 +122,7 @@ MENU_BUILDERS = {
     'art121': get_art121_menu,
     'art178': get_art178_menu,
     'art123': get_art123_menu,
+    'art126': get_art126_menu,
     'art122': get_art122_menu,
     'art124': get_art124_menu,
     'smoking': get_smoking_menu,
@@ -593,6 +599,32 @@ def art123_part3_railway_crossing_info(message):
          '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій Іванов І.І.керуючи автобусом БОГДАН, днз АА0101АА,'
          'під час надання послуг з перевезення пасажирів, порушив правила проїзду залізничних переїздів,виїхав залізничний'
          'переїзд на увімкненому забороненому сигналі світлофора та звуковому сигналі. (тимчасове вилучення посвідчення водія)'
+    )
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
+
+# --- КУпАП: ст. 126 --
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and '126' in message.text.lower()
+    and '126 ч.1' not in message.text.lower()
+)
+def art123_category_select(message):
+    open_menu(
+        message,
+        'art126',
+        '🔧 <b>ст. 126 КУпАП</b>\nОберіть потрібний пункт:',
+        parse_mode='HTML',
+    )
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and '126 ч.6' in message.text.lower()
+)
+def art126_part1_railway_crossing_info(message):
+    text = (
+        '📚 <b>ч. 1 ст. 126 КУпАП — керування ТЗ особою яка не має при собі посвідчення водія або страхового полісу (п. 20.3, 20.5 ПДР)</b>\n\n'
+        '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керуав автомобілем ЗАЗ 969, днз АА0101АА не маючи при собі посвідчення водія відповідної категорії, чим порушив 2.1a ПДР\n\n'
+        '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керуючи автомобілем ЗАЗ 969, днз АА0101АА не мав при собі поліса обов’язкового страхування цивільно-правової відповідальності власників наземних ТЗ, чим порушив п 2.1г ПДР'
     )
     bot.send_message(message.chat.id, text, parse_mode='HTML')
 
