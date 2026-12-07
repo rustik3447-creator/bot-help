@@ -609,7 +609,7 @@ def art123_part3_railway_crossing_info(message):
     and '126' in message.text.lower()
     and '126 ч.1' not in message.text.lower()
 )
-def art123_category_select(message):
+def art126_category_select(message):
     open_menu(
         message,
         'art126',
@@ -618,7 +618,7 @@ def art123_category_select(message):
     )
 @bot.message_handler(
     func=lambda message: bool(message.text)
-    and '126 ч.6' in message.text.lower()
+    and '126 ч.1' in message.text.lower()
 )
 def art126_part1_railway_crossing_info(message):
     text = (
