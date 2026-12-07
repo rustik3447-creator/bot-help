@@ -552,7 +552,7 @@ def art123_category_select(message):
 
 @bot.message_handler(
     func=lambda message: bool(message.text)
-    and '123 ч.1 переобладнання' in message.text.lower()
+    and '123 ч.1' in message.text.lower()
 )
 def art123_part1_re_equipment_info(message):
     text = (
