@@ -71,7 +71,7 @@ def get_art123_menu():
 
 def get_art126_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
-    markup.add('126 ч.1')
+    markup.add('126 ч.1', '126 ч.2', '126 ч.3')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -608,6 +608,8 @@ def art123_part3_railway_crossing_info(message):
     func=lambda message: bool(message.text)
     and '126' in message.text.lower()
     and '126 ч.1' not in message.text.lower()
+    and '126 ч.2' not in message.text.lower()
+    and '126 ч.3' not in message.text.lower()
 )
 def art126_category_select(message):
     open_menu(
@@ -622,9 +624,31 @@ def art126_category_select(message):
 )
 def art126_part1_railway_crossing_info(message):
     text = (
-        '📚 <b>ч. 1 ст. 126 КУпАП — керування ТЗ особою яка не має при собі посвідчення водія або страхового полісу (п. 20.3, 20.5 ПДР)</b>\n\n'
+        '📚 <b>ч. 1 ст. 126 КУпАП — керування ТЗ особою яка не має при собі посвідчення водія або страхового полісу</b>\n\n'
         '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керуав автомобілем ЗАЗ 969, днз АА0101АА не маючи при собі посвідчення водія відповідної категорії, чим порушив 2.1a ПДР\n\n'
         '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керуючи автомобілем ЗАЗ 969, днз АА0101АА не мав при собі поліса обов’язкового страхування цивільно-правової відповідальності власників наземних ТЗ, чим порушив п 2.1г ПДР'
+    )
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and '126 ч.2' in message.text.lower()
+)
+def art126_part2_railway_crossing_info(message):
+    text = (
+        '📚 <b>ч. 2 ст. 126 КУпАП — керування ТЗ особою яка не має права керування (2.1а, Ст. 15 ЗУ Про дорожній рух)</b>\n\n'
+        '11.04.2016р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10  водій керував автомобілем ЗАЗ 969, днз АА0101АА не маючи права керування таким ТЗ' 
+    )
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
+
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and '126 ч.3' in message.text.lower()
+)
+def art126_part3_railway_crossing_info(message):
+    text = (
+        '📚 <b>ч. 3 ст. 126 КУпАП — керування ТЗ особою яка обмежена в праві керування (2.1а, Ст. 15 ЗУ Про дорожній рух)</b>\n\n'
+        '04.11.2024 року гр. Іванов І.І., будучи обмеженим в праві керування транспортним засобом відповідно до виконавчого провадження ВП №38161171 Богодухівського ВДВС у Богодухівському районі Харківської області Східного міжрегіонального управління Міністерства юстиції, керував транспортним засобом Volkswagen Golf Д.Н.З. АХ0000АХ'
     )
     bot.send_message(message.chat.id, text, parse_mode='HTML')
 
