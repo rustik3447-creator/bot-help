@@ -55,7 +55,7 @@ def get_subscribe_markup():
 def send_subscribe_prompt(chat_id: int):
     bot.send_message(
         chat_id,
-        '🔒 Щоб користуватися ботом, спочатку підпишіться на наш канал, а потім натисніть <b>«Старт»</b>.',
+        '🔒 Цей бот створений для бескоштовного користування, тому якщо не важко підпишись щоб підримати автора, а потім натисніть <b>«Старт»</b>.',
         parse_mode='HTML',
         reply_markup=get_subscribe_markup(),
     )
