@@ -14,9 +14,76 @@ ADMIN_ID = 1014079912  # Ваш особистий Telegram ID
 bot = telebot.TeleBot(TOKEN)
 app = Flask(__name__)
 
+@bot.message_handler(commands=['start'])
+def start(message):
+    if not is_subscribed(message.from_user.id):
+        send_subscribe_prompt(message.chat.id)
+        return
+
+    user_menu_stack[message.from_user.id] = ['main']
+    bot.send_message(
+        message.chat.id,
+        f'Вітаю, {message.from_user.first_name}!\n'
+        'Я ваш робочий помічник. Оберіть потрібний розділ меню нижче:',
+        reply_markup=get_main_menu(),
+    )
+
+
+@bot.callback_query_handler(func=lambda call: call.data == 'check_sub')
+def handle_check_subscription(call):
+    if is_subscribed(call.from_user.id):
+        bot.answer_callback_query(call.id, 'Підписку підтверджено!')
+        user_menu_stack[call.from_user.id] = ['main']
+        bot.send_message(
+            call.message.chat.id,
+            '✅ Дякуємо за підписку! Оберіть потрібний розділ меню нижче:',
+            reply_markup=get_main_menu(),
+        )
+    else:
+        bot.answer_callback_query(
+            call.id,
+            'Ви ще не підписалися на канал.',
+            show_alert=True,
+        )
+
+
+@bot.message_handler(
+    func=lambda m: not is_subscribed(m.from_user.id),
+    content_types=['text'],
+)
+def force_subscribe_guard(message):
+    send_subscribe_prompt(message.chat.id)
+
 # Стек відкритих меню для кожного користувача: {user_id: ['main', ...]}
 user_menu_stack = {}
 
+CHANNEL_ID = '@kh1654kharkiv'  # наприклад '@police_help_ua' або числовий ID -1001234567890
+CHANNEL_URL = 'https://t.me/kh1654kharkiv'  # посилання на канал для кнопки
+
+
+def is_subscribed(user_id: int) -> bool:
+    try:
+        member = bot.get_chat_member(CHANNEL_ID, user_id)
+        return member.status in ('member', 'administrator', 'creator')
+    except Exception as e:
+        print(f'Помилка перевірки підписки: {e}')
+        return False
+
+
+def send_subscribe_prompt(chat_id: int):
+    markup = types.InlineKeyboardMarkup()
+    markup.add(
+        types.InlineKeyboardButton('📢 Підписатися на канал', url=CHANNEL_URL)
+    )
+    markup.add(
+        types.InlineKeyboardButton('✅ Я підписався', callback_data='check_sub')
+    )
+    bot.send_message(
+        chat_id,
+        '🔒 Щоб користуватися ботом, спочатку підпишіться на наш канал, а потім натисніть <b>«Я підписався»</b>.',
+        parse_mode='HTML',
+        reply_markup=markup,
+    )
 
 # Веб-сервер для утримання бота в активному стані (Keep-Alive)
 @app.route('/')
@@ -254,8 +321,8 @@ def _text(message) -> str:
 
 # --- Основні обробники ---
 
-@bot.message_handler(commands=['start'])
-def start(message):
+@bot.message_handler(commands=[''])
+def (message):
     user_menu_stack[message.from_user.id] = ['main']
     bot.send_message(
         message.chat.id,
@@ -992,7 +1059,7 @@ def art124_red_light_info(message):
 
 
 @bot.message_handler(func=lambda m: 'початок руху' in _text(m).lower())
-def art124_start_move_info(message):
+def art124__move_info(message):
     text = (
         '01.01.2020 о 10.00 в Покровському районі м. Кривий Ріг по вул. Січеславська в районі будинку №20 водій Сидоренко  В.В., керуючи автомобілем «Ауді А8», реєстраційний номер АЕ1234ВР, перед початком руху не переконався в тому, що це'
         'буде безпечним і він своїми діями не створить перешкод або небезпеки іншим учасникам руху,  та розпочавши рух здійснив зіткнення з автомобілем «Мерседес Бенц» С 600, реєстраційний номер АА0000МІ, під керуванням водія Петренко О.О.,'
@@ -2055,7 +2122,7 @@ def about_bot_info(message):
 # --- Запуск ---
 
 if __name__ == '__main__':
-    threading.Thread(target=run_flask, daemon=True).start()
+    threading.Thread(target=run_flask, daemon=True).()
     print('Бот успішно запущений...')
 
     while True:
