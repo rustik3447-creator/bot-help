@@ -1,6 +1,7 @@
 import os
 import threading
 import time
+import traceback
 from flask import Flask
 import telebot
 from telebot import types
@@ -21,6 +22,10 @@ app = Flask(__name__)
 user_menu_stack = {}
 
 
+def log(msg: str):
+    print(msg, flush=True)
+
+
 def _text(message) -> str:
     return (message.text or '').strip()
 
@@ -28,9 +33,11 @@ def _text(message) -> str:
 def is_subscribed(user_id: int) -> bool:
     try:
         member = bot.get_chat_member(CHANNEL_ID, user_id)
+        log(f'[is_subscribed] user={user_id} status={member.status}')
         return member.status in ('member', 'administrator', 'creator')
     except Exception as e:
-        print(f'Помилка перевірки підписки: {e}')
+        log(f'[is_subscribed] Помилка перевірки підписки: {e}')
+        traceback.print_exc()
         return False
 
 
@@ -293,17 +300,16 @@ def open_menu(message, menu_key, text, parse_mode=None):
 
 # --- Перевірка підписки та /start ---
 
-@bot.callback_query_handler(func=lambda call: call.data == 'check_sub')
-def handle_check_subscription(call):
+def _process_check_subscription(call):
     user_id = call.from_user.id
     chat_id = call.message.chat.id if call.message else user_id
-    print(f'[check_sub] Натиснув Старт користувач {user_id}')
+    log(f'[check_sub] Натиснув Старт користувач {user_id}')
 
     if is_subscribed(user_id):
         try:
             bot.answer_callback_query(call.id, 'Підписку підтверджено!')
         except Exception as e:
-            print(f'[check_sub] answer_callback_query error: {e}')
+            log(f'[check_sub] answer_callback_query error: {e}')
 
         user_menu_stack[user_id] = ['main']
         bot.send_message(
@@ -319,11 +325,53 @@ def handle_check_subscription(call):
                 show_alert=True,
             )
         except Exception as e:
-            print(f'[check_sub] answer_callback_query error: {e}')
+            log(f'[check_sub] answer_callback_query error: {e}')
+
+
+def _process_vnp_report_example(call):
+    try:
+        bot.answer_callback_query(call.id)
+    except Exception as e:
+        log(f'[vnp_report_example] answer_callback_query error: {e}')
+
+    text = (
+        '📋 <b>ПРИКЛАД РАПОРТУ (ВНП)</b>\n\n'
+        '<b>СОБ 107</b>\n'
+        'Вул. Академіка Барабашова, 38Б.\n\n'
+        '04.05.2026 близько 09 год 45 хв до інспектора СОБ звернувся технічний працівник ЗЗСО, '
+        'який повідомив, що помітив підозрілий предмет біля школи. Інспектором було здійснено '
+        'додатковий обхід території та у клумбі навпроти входу до ЗЗСО було виявлено предмет '
+        'за зовнішніми ознаками схожий на СВП. Про подію було проінформовано директора Харківського '
+        'ліцею № 107 Єсауленко Світлану Володимирівну. Інспектором СОБ було огороджено місце події '
+        'та вжито усіх необхідних заходів задля забезпечення безпеки усіх учасників освітнього процесу. '
+        'Про виявлення предмету було повідомлено ЧЧ УПП в Х/о ДПП, ЧЧ ХРУП 1 та сповіщено на лінію 102.\n\n'
+        'На місці працювали екіпаж КУПОЛ 1202, СОГ ХРУП 1 капітан поліції Лучкін В. В., ДСНС начальник '
+        'ДПРЧ 18 підполковник ДСНС Завірюха, ВТС - старший інспектор ВЗВ УВТМ Лемішка О. А., СБУ.\n\n'
+        "За результатами перевірки вибухонебезпечних предметів не виявлено. Об'єктом була батарейка 18650 "
+        'з перемикачем.\n\n'
+        '<b>ЄО 14051 ХРУП 1.</b>'
+    )
+    bot.send_message(call.message.chat.id, text, parse_mode='HTML')
+
+
+@bot.callback_query_handler(func=lambda call: True)
+def handle_any_callback(call):
+    log(f'[CALLBACK] user={call.from_user.id} data={call.data}')
+    try:
+        if call.data == 'check_sub':
+            _process_check_subscription(call)
+        elif call.data == 'vnp_report_example':
+            _process_vnp_report_example(call)
+        else:
+            bot.answer_callback_query(call.id)
+    except Exception as e:
+        log(f'[CALLBACK] Помилка обробки callback: {e}')
+        traceback.print_exc()
 
 
 @bot.message_handler(commands=['start'])
 def start(message):
+    log(f'[/start] user={message.from_user.id}')
     if not is_subscribed(message.from_user.id):
         send_subscribe_prompt(message.chat.id)
         return
@@ -342,6 +390,7 @@ def start(message):
     content_types=['text'],
 )
 def force_subscribe_guard(message):
+    log(f'[guard] user={message.from_user.id} text={_text(message)}')
     send_subscribe_prompt(message.chat.id)
 
 
@@ -1704,29 +1753,6 @@ def explosives_algorithm_info(message):
     bot.send_message(message.chat.id, text, parse_mode='HTML', reply_markup=markup)
 
 
-@bot.callback_query_handler(func=lambda call: call.data == 'vnp_report_example')
-def handle_vnp_report_example(call):
-    bot.answer_callback_query(call.id)
-    text = (
-        '📋 <b>ПРИКЛАД РАПОРТУ (ВНП)</b>\n\n'
-        '<b>СОБ 107</b>\n'
-        'Вул. Академіка Барабашова, 38Б.\n\n'
-        '04.05.2026 близько 09 год 45 хв до інспектора СОБ звернувся технічний працівник ЗЗСО, '
-        'який повідомив, що помітив підозрілий предмет біля школи. Інспектором було здійснено '
-        'додатковий обхід території та у клумбі навпроти входу до ЗЗСО було виявлено предмет '
-        'за зовнішніми ознаками схожий на СВП. Про подію було проінформовано директора Харківського '
-        'ліцею № 107 Єсауленко Світлану Володимирівну. Інспектором СОБ було огороджено місце події '
-        'та вжито усіх необхідних заходів задля забезпечення безпеки усіх учасників освітнього процесу. '
-        'Про виявлення предмету було повідомлено ЧЧ УПП в Х/о ДПП, ЧЧ ХРУП 1 та сповіщено на лінію 102.\n\n'
-        'На місці працювали екіпаж КУПОЛ 1202, СОГ ХРУП 1 капітан поліції Лучкін В. В., ДСНС начальник '
-        'ДПРЧ 18 підполковник ДСНС Завірюха, ВТС - старший інспектор ВЗВ УВТМ Лемішка О. А., СБУ.\n\n'
-        "За результатами перевірки вибухонебезпечних предметів не виявлено. Об'єктом була батарейка 18650 "
-        'з перемикачем.\n\n'
-        '<b>ЄО 14051 ХРУП 1.</b>'
-    )
-    bot.send_message(call.message.chat.id, text, parse_mode='HTML')
-
-
 # --- Нормативно-правова база ---
 
 @bot.message_handler(
@@ -2150,11 +2176,17 @@ def about_bot_info(message):
 
 if __name__ == '__main__':
     threading.Thread(target=run_flask, daemon=True).start()
-    print('Бот успішно запущений...')
+    try:
+        bot.remove_webhook()
+    except Exception as e:
+        log(f'Помилка видалення webhook: {e}')
+
+    log('Бот успішно запущений...')
 
     while True:
         try:
             bot.polling(none_stop=True, interval=0, timeout=20)
         except Exception as e:
-            print(f'Помилка під час виконання: {e}')
+            log(f'Помилка під час виконання: {e}')
+            traceback.print_exc()
             time.sleep(5)
