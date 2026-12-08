@@ -322,7 +322,7 @@ def _text(message) -> str:
 # --- Основні обробники ---
 
 @bot.message_handler(commands=[''])
-def (message):
+def force_subscribe_guard(message):
     user_menu_stack[message.from_user.id] = ['main']
     bot.send_message(
         message.chat.id,
