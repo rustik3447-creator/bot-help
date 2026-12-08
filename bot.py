@@ -8,7 +8,7 @@ from telebot import types
 
 # --- Налаштування ---
 TOKEN = os.environ.get(
-    'BOT_TOKEN', '8785665273:AAFikmkrKRnR9rYr4RoiSicvgDfGqz-VSeY'
+    'BOT_TOKEN', '9029887804:AAECZ4ZRvzm_5MOp7TpsIT-sdPvYQVc4gU0'
 )
 ADMIN_ID = 1014079912  # Ваш особистий Telegram ID
 
