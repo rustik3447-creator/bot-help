@@ -293,6 +293,35 @@ def open_menu(message, menu_key, text, parse_mode=None):
 
 # --- Перевірка підписки та /start ---
 
+@bot.callback_query_handler(func=lambda call: call.data == 'check_sub')
+def handle_check_subscription(call):
+    user_id = call.from_user.id
+    chat_id = call.message.chat.id if call.message else user_id
+    print(f'[check_sub] Натиснув користувач {user_id}')
+
+    if is_subscribed(user_id):
+        try:
+            bot.answer_callback_query(call.id, 'Підписку підтверджено!')
+        except Exception as e:
+            print(f'[check_sub] answer_callback_query error: {e}')
+
+        user_menu_stack[user_id] = ['main']
+        bot.send_message(
+            chat_id,
+            '✅ Дякуємо за підписку! Оберіть потрібний розділ меню нижче:',
+            reply_markup=get_main_menu(),
+        )
+    else:
+        try:
+            bot.answer_callback_query(
+                call.id,
+                'Ви ще не підписалися на канал або бот не має доступу до перевірки.',
+                show_alert=True,
+            )
+        except Exception as e:
+            print(f'[check_sub] answer_callback_query error: {e}')
+
+
 @bot.message_handler(commands=['start'])
 def start(message):
     if not is_subscribed(message.from_user.id):
@@ -306,24 +335,6 @@ def start(message):
         'Робочий помічник для працівників поліції. Оберіть потрібний розділ меню нижче:',
         reply_markup=get_main_menu(),
     )
-
-
-@bot.callback_query_handler(func=lambda call: call.data == 'check_sub')
-def handle_check_subscription(call):
-    if is_subscribed(call.from_user.id):
-        bot.answer_callback_query(call.id, 'Підписку підтверджено!')
-        user_menu_stack[call.from_user.id] = ['main']
-        bot.send_message(
-            call.message.chat.id,
-            '✅ Дякуємо за підписку! Оберіть потрібний розділ меню нижче:',
-            reply_markup=get_main_menu(),
-        )
-    else:
-        bot.answer_callback_query(
-            call.id,
-            'Ви ще не підписалися на канал.',
-            show_alert=True,
-        )
 
 
 @bot.message_handler(
@@ -798,7 +809,7 @@ def art140_part2_info(message):
         '<b>2. Розроблення проєктної документації без погодження:</b>\n'
         '26.04.2016 року о 10 год. в м. Рівне громадянин (посадова особа, підприємець) порушив визначений законодавством порядок погодження з уповноваженим підрозділом Національної поліції розроблення проєктної документації на будівництво об’єкту дорожнього сервісу, а саме в м. Рівне по вул. Шевченка біля буд. № 5 проводив (здійснив) будівництво АЗС (кафе, магазину) без погодження з Національною поліцією проєктної документації.\n\n'
         '<b>3. Проведення робіт на вулицях без погодження:</b>\n'
-        '26.04.2016 року о 10 год. в м. Рівне посадова особа (громадянин) порушив визначений порядок погодження з уповноваженим підрозділом Національної поліції проведення робіт на вулицях, а саме в м. Рівне по вул. Шевченка навпроти буд. № 5 проводив будівництво споруди (прокладення інженерних комунікацій та виконання інших робіт) без узгодження з Національною поліцією.'
+        '26.04.2016 року о 10 год. в м. Рівне посадова особа (громадянин) порушив визначений законодавством порядок погодження з уповноваженим підрозділом Національної поліції проведення робіт на вулицях, а саме в м. Рівне по вул. Шевченка навпроти буд. № 5 проводив будівництво споруди (прокладення інженерних комунікацій та виконання інших робіт) без узгодження з Національною поліцією.'
     )
     bot.send_message(message.chat.id, text, parse_mode='HTML')
 
