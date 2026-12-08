@@ -42,7 +42,7 @@ def get_gb_fabuly_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('⚖️ ст. 173-2', '🍻 ст. 178')
     markup.add('🚸 ст. 184', '🤪 ст. 173')
-    markup.add('🚬 ст. 175-1')
+    markup.add('🚬 ст. 175-1', '🤫 ст. 182')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -100,6 +100,12 @@ def get_art178_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('🍺 ч. 1 ст. 178 КУпАП', '🍻 ч. 2 ст. 178 КУпАП')
     markup.add('🍷 ч. 3 ст. 178 КУпАП')
+    markup.add('⬅️ Назад', '🔙 Головне меню')
+    return markup
+
+def get_art182_menu():
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
+    markup.add('🤫 ч. 1 ст. 182 КУпАП')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -208,6 +214,7 @@ MENU_BUILDERS = {
     'art139': get_art139_menu,
     'art132_1': get_art132_1_menu,
     'art178': get_art178_menu,
+    'art182': get_art182_menu,
     'art123': get_art123_menu,
     'art140': get_art140_menu,
     'art126': get_art126_menu,
@@ -886,6 +893,16 @@ def art122_2_info(message):
     )
     bot.send_message(message.chat.id, text, parse_mode='HTML')
 
+# --- КУпАП ст. 182 ---
+
+@bot.message_handler(func=lambda m: '182' in _text(m) or 'КУпАП' in _text(m).lower())
+def art182_info(message):
+    text = (
+        '<b>ПРИКЛАД ФАБУЛИ ЗА ст. 182 КУпАП (Стаття 24 ЗУ Про забезпечення санітарного та епідемічного благополуччя населення ГОСТу 12.1.003-83 та ДСНу 3.3.6.037-99)</b>\n\n'
+        "21.11.2016 об 17.00 у м.Рівному по вул. Київській, 35 гр. Іванов І.І. порушив вимоги законодавчих та інших нормативно-правових актів щодо захисту населення від шкідливого впливу шуму чи правил додержання тиші в населених пунктах і громадських місцях, а саме\n\n"
+        "У нічний час, із двадцять другої до восьмої години на захищених об'єктах забороняються гучний спів і викрики, користування звуковідтворювальною апаратурою та іншими джерелами побутового шуму, проведення салютів, феєрверків, використання піротехнічних засобів."
+    )
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
 
 # --- КУпАП: ст. 122-4 ---
 
