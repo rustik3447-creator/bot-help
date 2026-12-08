@@ -695,6 +695,7 @@ def art126_part5_railway_crossing_info(message):
     and '2.5' in message.text.lower()
 )
 def art130_part_2_5_railway_crossing_info(message):
+    
 @bot.message_handler(
     func=lambda message: bool(message.text)
     and '130 ч.1' in message.text.lower()
