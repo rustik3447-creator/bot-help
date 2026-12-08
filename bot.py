@@ -93,6 +93,7 @@ def get_art126_menu():
 
 def get_art130_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
+    markup.add(' ст.130 ч.1 Пройшов на місці, з результатом згоден')
     markup.add(' ст.130 ч.1 (2.9а) Пройшов на місці, з результатом згоден')
     markup.add(' ст.130 ч.1 (2.5) Відмова від проходження на місці та в мед. закладі')
     markup.add('⬅️ Назад', '🔙 Головне меню')
@@ -265,7 +266,6 @@ def handle_pdr_fabuly(message):
         parse_mode='Markdown',
     )
 
-
 # --- КУпАП: ст. 130 ---
 
 @bot.message_handler(
@@ -285,8 +285,25 @@ def art130_part_2_5_refusal_info(message):
 
 
 @bot.message_handler(
-    func=lambda m: ('130 ч.1' in _text(m).lower() or '2.9а' in _text(m).lower())
+    func=lambda m: '130' in _text(m).lower()
+    and '2.9а' in _text(m).lower()
     and '2.5' not in _text(m).lower()
+)
+def art130_part_2_9a_info(message):
+    text = (
+        '<b>2.9а — Відмова на місці зупинки та згода на проведення такого огляду у медзакладі</b>\n\n'
+        '01.01.2017 об 15 00 м.Рівне, по вул. Грушевського, 14 водій Іванов І.І. керував транспортним засобом ВАЗ, ВК 1111 ВК в стані алкогольного сп’яніння, що підтверджується висновком на стан алкогольного сп’яніння № ____ від______.\n'
+        '<b>(тимчасове вилучення посвідчення водія)</b>\n\n'
+        'До протоколу додається пояснення свідків про відмову особи від проходження на місці, акт затримання т/з або розписка про передачу керування т/з, копію направлення, акт огляду, відеодиск та інші матеріали.\n'
+        '<b>(тимчасове вилучення посвідчення водія)</b>'
+    )
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
+
+
+@bot.message_handler(
+    func=lambda m: '130 ч.1' in _text(m).lower()
+    and '2.5' not in _text(m).lower()
+    and '2.9а' not in _text(m).lower()
 )
 def art130_part1_info(message):
     text = (
@@ -318,7 +335,6 @@ def art130_category_select(message):
         '🔧 <b>ст. 130 КУпАП — Керування у стані сп’яніння</b>\nОберіть потрібний пункт:',
         parse_mode='HTML',
     )
-
 
 # --- КУпАП: ст. 121 ---
 
