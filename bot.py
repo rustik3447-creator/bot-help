@@ -11,54 +11,18 @@ TOKEN = os.environ.get(
 )
 ADMIN_ID = 1014079912  # Ваш особистий Telegram ID
 
+CHANNEL_ID = '@kh1654kharkiv'  # або числовий ID каналу, наприклад -1001234567890
+CHANNEL_URL = 'https://t.me/kh1654kharkiv'
+
 bot = telebot.TeleBot(TOKEN)
 app = Flask(__name__)
-
-@bot.message_handler(commands=['start'])
-def start(message):
-    if not is_subscribed(message.from_user.id):
-        send_subscribe_prompt(message.chat.id)
-        return
-
-    user_menu_stack[message.from_user.id] = ['main']
-    bot.send_message(
-        message.chat.id,
-        f'Вітаю, {message.from_user.first_name}!\n'
-        'Я ваш робочий помічник. Оберіть потрібний розділ меню нижче:',
-        reply_markup=get_main_menu(),
-    )
-
-
-@bot.callback_query_handler(func=lambda call: call.data == 'check_sub')
-def handle_check_subscription(call):
-    if is_subscribed(call.from_user.id):
-        bot.answer_callback_query(call.id, 'Підписку підтверджено!')
-        user_menu_stack[call.from_user.id] = ['main']
-        bot.send_message(
-            call.message.chat.id,
-            '✅ Дякуємо за підписку! Оберіть потрібний розділ меню нижче:',
-            reply_markup=get_main_menu(),
-        )
-    else:
-        bot.answer_callback_query(
-            call.id,
-            'Ви ще не підписалися на канал.',
-            show_alert=True,
-        )
-
-
-@bot.message_handler(
-    func=lambda m: not is_subscribed(m.from_user.id),
-    content_types=['text'],
-)
-def force_subscribe_guard(message):
-    send_subscribe_prompt(message.chat.id)
 
 # Стек відкритих меню для кожного користувача: {user_id: ['main', ...]}
 user_menu_stack = {}
 
-CHANNEL_ID = '@kh1654kharkiv'  # наприклад '@police_help_ua' або числовий ID -1001234567890
-CHANNEL_URL = 'https://t.me/kh1654kharkiv'  # посилання на канал для кнопки
+
+def _text(message) -> str:
+    return (message.text or '').strip()
 
 
 def is_subscribed(user_id: int) -> bool:
@@ -70,7 +34,7 @@ def is_subscribed(user_id: int) -> bool:
         return False
 
 
-def send_subscribe_prompt(chat_id: int):
+def get_subscribe_markup():
     markup = types.InlineKeyboardMarkup()
     markup.add(
         types.InlineKeyboardButton('📢 Підписатися на канал', url=CHANNEL_URL)
@@ -78,12 +42,17 @@ def send_subscribe_prompt(chat_id: int):
     markup.add(
         types.InlineKeyboardButton('✅ Я підписався', callback_data='check_sub')
     )
+    return markup
+
+
+def send_subscribe_prompt(chat_id: int):
     bot.send_message(
         chat_id,
         '🔒 Щоб користуватися ботом, спочатку підпишіться на наш канал, а потім натисніть <b>«Я підписався»</b>.',
         parse_mode='HTML',
-        reply_markup=markup,
+        reply_markup=get_subscribe_markup(),
     )
+
 
 # Веб-сервер для утримання бота в активному стані (Keep-Alive)
 @app.route('/')
@@ -109,7 +78,7 @@ def get_gb_fabuly_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('⚖️ ст. 173-2', '🍻 ст. 178')
     markup.add('🚸 ст. 184', '🤪 ст. 173')
-    markup.add('🚬 ст. 175-1', '🤫 ст. 182', '👊 ст. 185')
+    markup.add('🚬 ст. 175-1', '🤫 ст. 182', '🛑 ст. 185')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -117,7 +86,7 @@ def get_gb_fabuly_menu():
 def get_pdr_fabuly_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('🚗 ст. 122', '🚶 ст. 127', '⛄ ст.122-2 незупинка', '🏃‍♂️ ст.122-4 залишення місця ДТП')
-    markup.add('🚗 ст. 124 ДТП', '🔧 ст. 121', '🚂 ст. 123', '📚 ст. 126', '🍺 ст. 130', '🚚 ст. 132-1', ' 🚧 ст. 139', ' 🛣 ст. 140')
+    markup.add('🚗 ст. 124 ДТП', '🔧 ст. 121', '🚂 ст. 123', '📚 ст. 126', '🍺 ст. 130', '🚚 ст. 132-1', '🚧 ст. 139', '🛣 ст. 140')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
@@ -134,7 +103,8 @@ def get_art121_menu():
     markup.add('🛵 121 ч.5 ремінь, мотошолом')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
-    
+
+
 def get_art132_1_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=1)
     markup.add(' 132-1 Небезпечний вантаж (водій)')
@@ -144,6 +114,7 @@ def get_art132_1_menu():
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
+
 def get_art139_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=1)
     markup.add(' 139 ч.1 Виніс землі (бруду, глини)')
@@ -152,6 +123,7 @@ def get_art139_menu():
     markup.add(' 139 ч.1 Залишення будівельних матеріалів')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
+
 
 def get_art140_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=1)
@@ -170,18 +142,19 @@ def get_art178_menu():
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
+
 def get_art182_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('🤫 ч. 1 ст. 182 КУпАП')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
 
+
 def get_art185_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
-    markup.add('🤫 ч. 1 ст. 185 КУпАП')
+    markup.add('🛑 ч. 1 ст. 185 КУпАП')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
-
 
 
 def get_art123_menu():
@@ -196,7 +169,8 @@ def get_art126_menu():
     markup.add('126 ч.1', '126 ч.2', '126 ч.3', '126 ч.4', '126 ч.5')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
-    
+
+
 def get_art130_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=1)
     markup.add(' ст.130 ч.1 Пройшов на місці, з результатом згоден')
@@ -204,10 +178,12 @@ def get_art130_menu():
     markup.add(' ст.130 ч.1 (2.5) Відмова від проходження на місці та в мед. закладі')
     markup.add(' 130 ч.1 незгода з результатами та відмова в медзакладі п. 2.5')
     markup.add(' 130 ч.1 відмова наркотичне на місці ТЗ п. 2.5')
+    markup.add(' 130 ч.1 відмова п. 2.5 наркотичне у медзакладі')
     markup.add(' 130 ч.1 Встановлено стан наркотичного спяніння 2.9а')
     markup.add(' 130 ч.1 передача п. 2.9г')
     markup.add('⬅️ Назад', '🔙 Головне меню')
     return markup
+
 
 def get_art122_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
@@ -315,22 +291,50 @@ def open_menu(message, menu_key, text, parse_mode=None):
     )
 
 
-def _text(message) -> str:
-    return (message.text or '').strip()
+# --- Перевірка підписки та /start ---
 
+@bot.message_handler(commands=['start'])
+def start(message):
+    if not is_subscribed(message.from_user.id):
+        send_subscribe_prompt(message.chat.id)
+        return
 
-# --- Основні обробники ---
-
-@bot.message_handler(commands=[''])
-def force_subscribe_guard(message):
     user_menu_stack[message.from_user.id] = ['main']
     bot.send_message(
         message.chat.id,
         f'Вітаю, {message.from_user.first_name}!\n'
-        'Я ваш робочий помічник. Оберіть потрібний розділ меню нижче:',
+        'Робочий помічник для працівників поліції. Оберіть потрібний розділ меню нижче:',
         reply_markup=get_main_menu(),
     )
 
+
+@bot.callback_query_handler(func=lambda call: call.data == 'check_sub')
+def handle_check_subscription(call):
+    if is_subscribed(call.from_user.id):
+        bot.answer_callback_query(call.id, 'Підписку підтверджено!')
+        user_menu_stack[call.from_user.id] = ['main']
+        bot.send_message(
+            call.message.chat.id,
+            '✅ Дякуємо за підписку! Оберіть потрібний розділ меню нижче:',
+            reply_markup=get_main_menu(),
+        )
+    else:
+        bot.answer_callback_query(
+            call.id,
+            'Ви ще не підписалися на канал.',
+            show_alert=True,
+        )
+
+
+@bot.message_handler(
+    func=lambda m: not is_subscribed(m.from_user.id),
+    content_types=['text'],
+)
+def force_subscribe_guard(message):
+    send_subscribe_prompt(message.chat.id)
+
+
+# --- Навігація ---
 
 @bot.message_handler(func=lambda m: 'Назад' in _text(m))
 def back_to_previous_menu(message):
@@ -378,7 +382,24 @@ def handle_pdr_fabuly(message):
         parse_mode='Markdown',
     )
 
+
 # --- КУпАП: ст. 130 ---
+
+@bot.message_handler(
+    func=lambda m: '130' in _text(m).lower()
+    and '2.5' in _text(m).lower()
+    and 'наркотичне' in _text(m).lower()
+    and 'медзакладі' in _text(m).lower()
+)
+def art130_narcotic_refusal_clinic_info(message):
+    text = (
+        '<b>130 ч.1 — відмова п. 2.5 наркотичне у медичному закладі</b>\n\n'
+        '1.01.2017 об 15 00 м.Рівне, по вул. Грушевського, 14 керував транспортним засобом ВАЗ, ВК 1111 ВК з ознаками наркотичного сп’яніння (порушення координації рухів;порушення мови;виражене тремтіння пальців рук;різка зміна забарвлення шкірного покриву обличчя;поведінка, що не відповідає обстановці звужені  чи  дуже  розширені  зіниці,  які  не реагують на світло, сповільненість   або   навпаки   підвищена   жвавість   чи рухливість ходи, мови; почервоніння обличчя або неприродна блідість). Від проходження медичного огляду у медичному закладі з метою встановлення наркотичного сп’яніння відмовився в присутності двох свідків  а також вчиняв діїі по ухиленню від проходження, а саме (((ОБЕРІТЬ ЩО ВАМ ПІДХОДИТЬ — відмовився надати біологічне середовище — сеча, надавав невідоме біологічне середовище та інші дії)))\n\n'
+        'До протоколу додається пояснення свідків про відмову особи від проходження у медичному закладі, акт затримання т/з або розписка про передачу керування т/з, відеодиск та інші матеріали.\n'
+        '<b>(тимчасове вилучення посвідчення водія)</b>'
+    )
+    bot.send_message(message.chat.id, text, parse_mode='HTML')
+
 
 @bot.message_handler(
     func=lambda m: '130' in _text(m).lower()
@@ -403,21 +424,6 @@ def art130_narcotic_refusal_place_info(message):
     text = (
         '<b>130 ч.1 — відмова наркотичне, коли на місці зупинки ТЗ відмовляється (п. 2.5)</b>\n\n'
         '01.01.2017 об 15 00 м.Рівне, по вул. Грушевського, 14 водій Іванов І.І.  керував транспортним засобом ВАЗ, ВК 1111 ВК з ознаками наркотичного сп’яніння ( звужені  чи  дуже  розширені  зіниці,  які  не реагують на світло, сповільненість   або   навпаки   підвищена   жвавість   чи рухливість ходи, мови; почервоніння обличчя або неприродна блідість, порушення координації рухів;порушення мови;виражене тремтіння пальців рук;різка зміна забарвлення шкірного покриву обличчя;поведінка, що не відповідає обстановці.). Від проходження медичного огляду у медичному закладі з метою встановлення наркотичного сп’яніння відмовився в присутності двох свідків.\n\n'
-        'До протоколу додається пояснення свідків про відмову особи від проходження у медичному закладі, акт затримання т/з або розписка про передачу керування т/з, відеодиск та інші матеріали.\n'
-        '<b>(тимчасове вилучення посвідчення водія)</b>'
-    )
-    bot.send_message(message.chat.id, text, parse_mode='HTML')
-
-
-@bot.message_handler(
-    func=lambda m: '130' in _text(m).lower()
-    and 'наркотичне' in _text(m).lower()
-    and 'у медичному закладі' in _text(m).lower()
-)
-def art130_narcotic_refusal_clinic_info(message):
-    text = (
-        '<b>130 ч.1 — відмова п. 2.5 наркотичне у медичному закладі</b>\n\n'
-        '1.01.2017 об 15 00 м.Рівне, по вул. Грушевського, 14 керував транспортним засобом ВАЗ, ВК 1111 ВК з ознаками наркотичного сп’яніння (порушення координації рухів;порушення мови;виражене тремтіння пальців рук;різка зміна забарвлення шкірного покриву обличчя;поведінка, що не відповідає обстановці звужені  чи  дуже  розширені  зіниці,  які  не реагують на світло, сповільненість   або   навпаки   підвищена   жвавість   чи рухливість ходи, мови; почервоніння обличчя або неприродна блідість). Від проходження медичного огляду у медичному закладі з метою встановлення наркотичного сп’яніння відмовився в присутності двох свідків  а також вчиняв діїі по ухиленню від проходження, а саме (((ОБЕРІТЬ ЩО ВАМ ПІДХОДИТЬ — відмовився надати біологічне середовище — сеча, надавав невідоме біологічне середовище та інші дії)))\n\n'
         'До протоколу додається пояснення свідків про відмову особи від проходження у медичному закладі, акт затримання т/з або розписка про передачу керування т/з, відеодиск та інші матеріали.\n'
         '<b>(тимчасове вилучення посвідчення водія)</b>'
     )
@@ -533,6 +539,7 @@ def art130_category_select(message):
         parse_mode='HTML',
     )
 
+
 # --- КУпАП: ст. 132-1 ---
 
 @bot.message_handler(
@@ -602,8 +609,8 @@ def art132_1_oversized_info(message):
     and 'водій' in _text(m).lower()
 )
 def art132_1_driver_danger_info(message):
-    text = (
-        '<b>🚛 ст. 132-1 — Небезпечний вантаж (водій)</b>\n\n'
+    text_part_1 = (
+        '<b>🚛 ст. 132-1 — Небезпечний вантаж (водій), частина 1</b>\n\n'
         '<b>Пункт ПДР:</b> п. 22.5 ПДР України та правила ДОПНВ\n\n'
         '<b>1. Аміачна нітрат (ООН 1942) у мішках:</b>\n'
         '26.01.2017, о 12 год 15 хв на а/д М-06 Київ–Чоп, км 275, водій гр. Іванов І.І. '
@@ -637,7 +644,10 @@ def art132_1_driver_danger_info(message):
         'в кількості 1000 л (20 шт.), з порушенням спеціальних Правил, а саме '
         'транспортний засіб не обладнаний інформаційними таблицями спереду та ззаду '
         'тр. з., відсутнє додаткове обладнання тр. з. Чим порушив п. 22.5 ПДР '
-        'України та правила ДОПНВ.\n\n'
+        'України та правила ДОПНВ.'
+    )
+    text_part_2 = (
+        '<b>🚛 ст. 132-1 — Небезпечний вантаж (водій), частина 2</b>\n\n'
         '<b>5. Діоксид вуглецю (UN 2187) у балонах (неформативний розмір таблиць):</b>\n'
         '11.02.2017, о 14 год 10 хв на а/д М-06 Київ–Чоп, км 275 водій гр. Іванов І.І. '
         'керуючи автомобілем КРАЗ д.н.з. ВК1111АВ перевозив небезпечний вантаж — '
@@ -661,7 +671,8 @@ def art132_1_driver_danger_info(message):
         'останній небезпечний вантаж (ООН 1203 бензин моторний). Чим порушив '
         'п. 22.5 ПДР України та правила ДОПНВ.'
     )
-    bot.send_message(message.chat.id, text, parse_mode='HTML')
+    bot.send_message(message.chat.id, text_part_1, parse_mode='HTML')
+    bot.send_message(message.chat.id, text_part_2, parse_mode='HTML')
 
 
 @bot.message_handler(
@@ -678,6 +689,7 @@ def art132_1_category_select(message):
         '🚛 <b>ст. 132-1 КУпАП</b>\nОберіть потрібний пункт:',
         parse_mode='HTML',
     )
+
 
 # --- КУпАП: ст. 139 ---
 
@@ -751,6 +763,7 @@ def art139_category_select(message):
         '🚧 <b>ст. 139 КУпАП</b>\nОберіть потрібний пункт:',
         parse_mode='HTML',
     )
+
 
 # --- КУпАП: ст. 140 ---
 
@@ -845,7 +858,8 @@ def art140_category_select(message):
         '🛣 <b>ст. 140 КУпАП</b>\nОберіть потрібний пункт:',
         parse_mode='HTML',
     )
-    
+
+
 # --- КУпАП: ст. 121 ---
 
 @bot.message_handler(
@@ -968,9 +982,10 @@ def art122_2_info(message):
     )
     bot.send_message(message.chat.id, text, parse_mode='HTML')
 
+
 # --- КУпАП ст. 182 ---
 
-@bot.message_handler(func=lambda m: '182' in _text(m) or 'КУпАП' in _text(m).lower())
+@bot.message_handler(func=lambda m: '182' in _text(m))
 def art182_info(message):
     text = (
         '<b>ПРИКЛАД ФАБУЛИ ЗА ст. 182 КУпАП (Стаття 24 ЗУ Про забезпечення санітарного та епідемічного благополуччя населення ГОСТу 12.1.003-83 та ДСНу 3.3.6.037-99)</b>\n\n'
@@ -979,18 +994,20 @@ def art182_info(message):
     )
     bot.send_message(message.chat.id, text, parse_mode='HTML')
 
+
 # --- КУпАП ст. 185 ---
 
-@bot.message_handler(func=lambda m: '185' in _text(m) or 'КУпАП' in _text(m).lower())
+@bot.message_handler(func=lambda m: '185' in _text(m))
 def art185_info(message):
     text = (
-        '<b>Злісна непокора</b>\n\n'
+        '<b>🛑 Злісна непокора (ст. 185 КУпАП)</b>\n\n'
         "21.11.2016 об 17.00 у м.Рівному по вул. Київській, 35 гр. Іванов І.І. вчинив злісну непокору законному розпорядженню (вимозі) поліцейського Іванова І.І. при виконання ним службових обов’язків в охороні громадського порядку, а саме не припинив нецензурно лаятися (образливо чіплятися, шарпати за одяг, застосовувати фізичне насильство, що не завдало фізичного болю і не спричинило тілесних ушкоджень, погрожувати, ображати) до пересічних громадян Іванова І.І., Пупкова І.І.\n\n"
         "21.11.2016 об 17.00 у м.Рівному по вул. Київській, 35 гр. Іванов І.І. вчинив злісну непокору законній вимозі поліцейського Іванова І.І. при виконання ним службових обов’язків в охороні громадського порядку, а саме не залишив визначене місце дорожньо-транспортної пригоди, якам відбулася 21.11.2016 для необхідності збереження та фіксації слідів правопорушення\n\n"
         "21.11.2016 об 17.00 у м.Рівному по вул. Київській, 35 гр. Іванов І.І. вчинив злісну непокору законній вимозі поліцейського Іванова І.І. при виконання ним службових обов’язків в охороні громадського порядку, а саме не виконав розпорядження про припинення куріння в громадському місці в забороненому для цього Законом місці.\n\n"
         '<b>До протоколу додається: пояснення, заява, відео, фото, всі наявні матеріали, рапорт.</b>'
     )
     bot.send_message(message.chat.id, text, parse_mode='HTML')
+
 
 # --- КУпАП: ст. 122-4 ---
 
@@ -2111,10 +2128,9 @@ def art_173_info(message):
 @bot.message_handler(func=lambda m: 'Про бота' in _text(m))
 def about_bot_info(message):
     about_text = (
-        'ℹ️ <b>Про робочий помічник СОБ</b>\n\nЦей бот розроблений для швидкого'
+        'ℹ️ <b>Про робочий помічник поліцейського</b>\n\nЦей бот розроблений для швидкого'
         ' доступу до необхідної нормативно-правової бази, фабул адміністративних'
-        ' правопорушень та алгоритмів дій Інспектора Служби Освітньої'
-        ' Безпеки.\n\n👨‍💻 <b>З питань роботи бота звертайтеся до куратора.</b>'
+        ' правопорушень та алгоритмів дій працівників поліції.\n\n👨‍💻 <b>З питань роботи бота звертайтеся до куратора.</b>'
     )
     bot.send_message(message.chat.id, about_text, parse_mode='HTML')
 
