@@ -10,7 +10,7 @@ from telebot import types
 TOKEN = os.environ.get(
     'BOT_TOKEN', '9029887804:AAECZ4ZRvzm_5MOp7TpsIT-sdPvYQVc4gU0'
 )
-ADMIN_ID = 1014079912  # Ваш особистий Telegram ID
+ADMIN_ID = 5779792535  # Ваш особистий Telegram ID
 
 CHANNEL_ID = '@kh1654kharkiv'  # або числовий ID каналу, наприклад -1001234567890
 CHANNEL_URL = 'https://t.me/kh1654kharkiv'
@@ -71,13 +71,72 @@ def run_flask():
     port = int(os.environ.get('PORT', 8080))
     app.run(host='0.0.0.0', port=port)
 
+# --- Пропозиції та скарги ---
+
+@bot.message_handler(func=lambda m: 'Пропозиції та скарги' in _text(m))
+def feedback_start(message):
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=1)
+    markup.add('❌ Скасувати')
+    msg = bot.send_message(
+        message.chat.id,
+        '✍️ <b>Пропозиції та скарги</b>\n\n'
+        'Опишіть знайдену помилку, неточність у фабулі або вашу пропозицію щодо покращення бота одним повідомленням (можна також прикріпити фото/скріншот).\n\n'
+        '<i>Для виходу натисніть «❌ Скасувати».</i>',
+        parse_mode='HTML',
+        reply_markup=markup,
+    )
+    bot.register_next_step_handler(msg, process_feedback_step)
+
+
+def process_feedback_step(message):
+    user = message.from_user
+    text = _text(message)
+
+    # Якщо користувач передумав або натиснув кнопки навігації
+    if text in ('❌ Скасувати', '⬅️ Назад', '🔙 Головне меню', '/start', '/menu'):
+        user_menu_stack[user.id] = ['main']
+        bot.send_message(
+            message.chat.id,
+            '↩️ Відправку скасовано. Ви в головному меню:',
+            reply_markup=get_main_menu(),
+        )
+        return
+
+    username = f'@{user.username}' if user.username else 'без username'
+    header = (
+        f'📩 <b>Нове звернення з бота!</b>\n'
+        f'👤 <b>Від:</b> {user.first_name} ({username})\n'
+        f'🆔 <b>ID:</b> <code>{user.id}</code>\n'
+        f'───────────────────'
+    )
+
+    try:
+        bot.send_message(ADMIN_ID, header, parse_mode='HTML')
+        # Пересилаємо саме повідомлення (текст, фото чи документ)
+        bot.forward_message(ADMIN_ID, message.chat.id, message.message_id)
+
+        user_menu_stack[user.id] = ['main']
+        bot.send_message(
+            message.chat.id,
+            '✅ Дякуємо! Ваше повідомлення успішно передано адміністратору.',
+            reply_markup=get_main_menu(),
+        )
+    except Exception as e:
+        log(f'[feedback] Помилка пересилки: {e}')
+        traceback.print_exc()
+        user_menu_stack[user.id] = ['main']
+        bot.send_message(
+            message.chat.id,
+            '⚠️ Сталася технічна помилка під час відправки. Спробуйте пізніше.',
+            reply_markup=get_main_menu(),
+        )
 
 # --- Клавіатури Головного Та Вкладених Меню ---
 
 def get_main_menu():
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     markup.add('📁 ГБ Фабули', '🚦 ПДР Фабули')
-    markup.add('📜 Постанови/Накази')
+    markup.add('📜 Постанови/Накази', '✍️ Пропозиції та скарги')
     return markup
 
 
