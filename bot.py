@@ -693,6 +693,7 @@ def art126_part5_railway_crossing_info(message):
     func=lambda message: bool(message.text)
     and '130' in message.text.lower()
     and '130 ч.1' not in message.text.lower()
+    and 'ст.130 ч.1 (2.5)' not in message.text.lower()
 )
 def art123_category_select(message):
     open_menu(
@@ -722,9 +723,9 @@ def art130_part1_railway_crossing_info(message):
 
 @bot.message_handler(
     func=lambda message: bool(message.text)
-    and '130 ч.1' in message.text.lower()
+    and 'ст.130 ч.1 (2.5)' in message.text.lower()
 )
-def art130_part1_railway_crossing_info(message):
+def art130_part1_2_5_railway_crossing_info(message):
     text = (
         "11.04.2017р. о 12 год. 00 хв. в м. Рівне по вул. Соборна, 10 водій Іванов І.І. керував транспортним засобом ВАЗ, ВК 1111"
         "ВК, з явними ознаками алкогольного сп’яніння (запах алкоголю з порожнини рота;порушення координації"
