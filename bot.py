@@ -2122,7 +2122,7 @@ def about_bot_info(message):
 # --- Запуск ---
 
 if __name__ == '__main__':
-    threading.Thread(target=run_flask, daemon=True).()
+    threading.Thread(target=run_flask, daemon=True).start()
     print('Бот успішно запущений...')
 
     while True:
