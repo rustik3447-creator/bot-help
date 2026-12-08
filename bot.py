@@ -692,10 +692,16 @@ def art126_part5_railway_crossing_info(message):
 @bot.message_handler(
     func=lambda message: bool(message.text)
     and '130' in message.text.lower()
-    and '130 ч.1' not in message.text.lower()
-    and 'ст.130 ч.1 (2.5)' not in message.text.lower()
+    and '2.5' in message.text.lower()
 )
-def art123_category_select(message):
+def art130_part_2_5_railway_crossing_info(message):
+@bot.message_handler(
+    func=lambda message: bool(message.text)
+    and '130 ч.1' in message.text.lower()
+    and '2.5' not in message.text.lower()
+)
+def art130_part1_railway_crossing_info(message):
+
     open_menu(
         message,
         'art130',
