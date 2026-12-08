@@ -40,7 +40,7 @@ def get_subscribe_markup():
         types.InlineKeyboardButton('📢 Підписатися на канал', url=CHANNEL_URL)
     )
     markup.add(
-        types.InlineKeyboardButton('✅ Я підписався', callback_data='check_sub')
+        types.InlineKeyboardButton('▶️ Старт', callback_data='check_sub')
     )
     return markup
 
@@ -48,7 +48,7 @@ def get_subscribe_markup():
 def send_subscribe_prompt(chat_id: int):
     bot.send_message(
         chat_id,
-        '🔒 Щоб користуватися ботом, спочатку підпишіться на наш канал, а потім натисніть <b>«Я підписався»</b>.',
+        '🔒 Щоб користуватися ботом, спочатку підпишіться на наш канал, а потім натисніть <b>«Старт»</b>.',
         parse_mode='HTML',
         reply_markup=get_subscribe_markup(),
     )
@@ -297,7 +297,7 @@ def open_menu(message, menu_key, text, parse_mode=None):
 def handle_check_subscription(call):
     user_id = call.from_user.id
     chat_id = call.message.chat.id if call.message else user_id
-    print(f'[check_sub] Натиснув користувач {user_id}')
+    print(f'[check_sub] Натиснув Старт користувач {user_id}')
 
     if is_subscribed(user_id):
         try:
@@ -315,7 +315,7 @@ def handle_check_subscription(call):
         try:
             bot.answer_callback_query(
                 call.id,
-                'Ви ще не підписалися на канал або бот не має доступу до перевірки.',
+                'Спочатку підпишіться на канал, а тоді натисніть «Старт».',
                 show_alert=True,
             )
         except Exception as e:
